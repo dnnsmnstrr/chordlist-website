@@ -55,6 +55,7 @@ const sections: readonly { id: keyof typeof adminCopy.sections; tools: readonly 
       { id: "motionLibrary", href: "/motion/library" },
       { id: "marketingCopy", href: "/marketing-copy" },
       { id: "banner", href: "/banner" },
+      { id: "merch", href: "/merch" },
       { id: "emails", href: "/emails" },
       { id: "gallery", href: "/gallery", availability: "public" },
       { id: "present", href: "/present", availability: "public" },

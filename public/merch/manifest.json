@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "lockup-white",
+    "shirt": "dark",
+    "file": "/merch/lockup-white.svg",
+    "widthMm": 280,
+    "heightMm": 63.55,
+    "hairlineMm": 0.52,
+    "params": ""
+  },
+  {
+    "slug": "lockup-black",
+    "shirt": "light",
+    "file": "/merch/lockup-black.svg",
+    "widthMm": 280,
+    "heightMm": 63.55,
+    "hairlineMm": 0.52,
+    "params": "ink=%23000000"
+  },
+  {
+    "slug": "tile-knockout",
+    "shirt": "dark",
+    "file": "/merch/tile-knockout.svg",
+    "widthMm": 80,
+    "heightMm": 80,
+    "hairlineMm": 0.65,
+    "params": "layout=mark&mm=80"
+  },
+  {
+    "slug": "tile",
+    "shirt": "dark",
+    "file": "/merch/tile.svg",
+    "widthMm": 80,
+    "heightMm": 80,
+    "hairlineMm": 0.65,
+    "params": "layout=mark&mark=tile&mm=80"
+  },
+  {
+    "slug": "glyph-white",
+    "shirt": "dark",
+    "file": "/merch/glyph-white.svg",
+    "widthMm": 44.05,
+    "heightMm": 100,
+    "hairlineMm": 0.82,
+    "params": "layout=mark&mark=glyph&side=height&mm=100"
+  },
+  {
+    "slug": "glyph-black",
+    "shirt": "light",
+    "file": "/merch/glyph-black.svg",
+    "widthMm": 44.05,
+    "heightMm": 100,
+    "hairlineMm": 0.82,
+    "params": "layout=mark&mark=glyph&ink=%23000000&side=height&mm=100"
+  },
+  {
+    "slug": "wordmark-white",
+    "shirt": "dark",
+    "file": "/merch/wordmark-white.svg",
+    "widthMm": 100,
+    "heightMm": 14.43,
+    "hairlineMm": null,
+    "params": "layout=wordmark&mm=100"
+  },
+  {
+    "slug": "wordmark-black",
+    "shirt": "light",
+    "file": "/merch/wordmark-black.svg",
+    "widthMm": 100,
+    "heightMm": 14.43,
+    "hairlineMm": null,
+    "params": "layout=wordmark&ink=%23000000&mm=100"
+  }
+]

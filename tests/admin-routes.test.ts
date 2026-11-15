@@ -14,7 +14,7 @@ import {
 } from "../lib/admin-routes"
 
 test("the internal tools are behind the login and the marketing site is not", () => {
-  for (const path of ["/admin", "/emails", "/emails/", "/translations", "/social/editor", "/api/translations/languages", "/copy", "/editorial", "/editorial/a-post", "/api/editorial", "/marketing-copy", "/motion", "/motion/library", "/api/motion/render", "/banner"]) {
+  for (const path of ["/admin", "/emails", "/emails/", "/translations", "/social/editor", "/api/translations/languages", "/copy", "/editorial", "/editorial/a-post", "/api/editorial", "/marketing-copy", "/motion", "/motion/library", "/api/motion/render", "/banner", "/merch"]) {
     assert.equal(isProtectedRoute(path), true, path)
   }
   for (const path of ["/", "/de", "/chordlink", "/blog/a-post", "/privacy", "/press", "/chordlink/notified"]) {
@@ -115,6 +115,7 @@ test("every protected page actually calls the guard", () => {
     "app/(en)/editorial/page.tsx": "requireAdmin",
     "app/(en)/editorial/[slug]/page.tsx": "requireAdmin",
     "app/(en)/emails/page.tsx": "requireAdmin",
+    "app/(en)/merch/page.tsx": "requireAdmin",
     "app/(en)/motion/page.tsx": "requireAdmin",
     "app/(en)/motion/library/page.tsx": "requireAdmin",
     "app/(en)/social-editor/page.tsx": "requireAdmin",

@@ -90,6 +90,8 @@ export const config = {
     "/login/:path*",
     "/marketing-copy",
     "/marketing-copy/:path*",
+    "/merch",
+    "/merch/:path*",
     "/motion",
     "/motion/:path*",
     "/social-editor",

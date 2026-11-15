@@ -31,7 +31,7 @@ yarn lockfiles).
 | `pnpm build:social` | Regenerate every social asset in `public/social/` from `content/social/` |
 | `pnpm build:motion` | Render every motion definition in `content/motion/` into `public/motion/` (`--only <slug>` for one) |
 | `pnpm build:emails` | Regenerate every email in `public/emails/` from `content/emails/` |
-| `pnpm build:merch` | Regenerate the print-ready logo SVGs in `public/merch/` (`--only <slug>` for one, `--mm <n>` to resize) |
+| `pnpm build:merch` | Regenerate the print-ready logo SVGs in `public/merch/` and the wordmark outline the `/merch` builder uses (`--only <slug>` for one, `--mm <n>` to resize) |
 | `pnpm build:creative` | Regenerate the App Store header, search results, universal, and In-App Event images in `public/app-store-creative/` |
 
 There is no test suite. `pnpm check` is the gate.
@@ -309,14 +309,21 @@ These categories of files in `public/` are **outputs — edit the generator, not
   snippet instead of holding words — from `content/motion/snippets.yml`, `locales/vocabulary.json`,
   or a `content/social/` still — and is resolved at preview and render time, so editing a snippet
   changes every video that links it on its next render.
-- **Merch logos** (`public/merch/<slug>.svg`) — `pnpm build:merch`, from `design/mark.json` through
-  `scripts/lib/chordlist-mark.mjs`. Each file is sized in millimetres for a print shop. The glyph only
-  variants draw each key and its hairline as one outline, so a plotter cutting flex or vinyl does not
-  cut across a key, and use pure `#FFFFFF`/`#000000` because on a shirt the color is ink. The tile is
-  the standard logo in the brand colors. `tile-knockout` is the white tile with the glyph cut out, so on a
-  dark shirt the fabric becomes the glyph; it is plain filled outlines, no mask or clip, because print
-  and cutting software do not all honor those. Variants and sizes live in the script's `CONFIG` block; the
-  build warns when a hairline drops below `minimumLineMm`.
+- **Merch files** (`public/merch/<slug>.svg` plus `manifest.json`, and `lib/merch/wordmark.json`) —
+  `pnpm build:merch`, which runs `scripts/build-merch.ts` under tsx. Each variant in its `CONFIG` block
+  is a layout for `composeMerch()` in `lib/merch/compose.ts` — the same function the `/merch` builder
+  previews and exports with, so a ready-made file and one made in the builder cannot drift apart, and
+  `tests/merch.test.ts` fails when a committed file no longer matches its layout. Files are sized in
+  millimeters, each color is one plain outline at its final coordinates (no transforms, masks, clips, or
+  overlaps, which print and cutting software do not all honor), and one-color files use pure
+  `#FFFFFF`/`#000000` because on a shirt the color is ink. `lib/merch/mark-geometry.ts` turns
+  `design/mark.json` into those outlines — each key and hairline as one shape, so a plotter cutting
+  flex or vinyl does not cut across a key, and the tile split along the glyph into a knockout and the
+  glyph trimmed to the tile. The name is outlined from `assets/fonts/GeistMono-Regular.ttf` by
+  `lib/merch/font-outline.ts`, a small TrueType reader with no shaping — exact for one word in a
+  monospaced font, not a general text engine — into `lib/merch/wordmark.json`, because the builder runs
+  in a browser that cannot read the font. A variant's title and description are `merchCopy.variants` in
+  `locales/en.ts`. The build warns when hairlines print thinner than `minimumLineMm`.
 - **App Store screenshot sets** (`public/app-store-screenshots/`, for iPhone, iPad, and both iPhone Duo displays, plus `manifest.json` and the ZIPs
   in `downloads/`) — `pnpm build:screens`. Art direction lives in the script's `CONFIG` block; the
   words live in `scripts/lib/app-store-copy.mjs`, keyed by language and then slide, and read shared
@@ -464,7 +471,7 @@ first revalidation.
 
 ## Internal tools and sign-in
 
-`/emails`, `/copy`, `/social/posts`, `/social/editor`, `/banner`, `/translations`,
+`/emails`, `/copy`, `/social/posts`, `/social/editor`, `/banner`, `/merch`, `/translations`,
 `/editorial`, `/motion`, `/api/translations/*`, `/api/editorial`, and `/api/motion` are behind a Supabase Auth login at `/login` (`/logout` signs out).
 `/admin` is the dashboard that links every one of them and the admin backend at `siteConfig.adminBackendUrl`
 (admin.chordlist.app); signing in lands there. A new tool gets a card in its `sections` list as well.

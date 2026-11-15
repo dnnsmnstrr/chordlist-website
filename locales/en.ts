@@ -1813,6 +1813,123 @@ export const pianoCopy = {
 } as const
 
 /** /motion/library: every rendered motion piece, ready to share or download from a phone. */
+export const merchCopy = {
+  metadata: {
+    title: "Merch",
+    description: `Print-ready ${siteConfig.name} logos for shirts and other merch, and a builder for new layouts.`,
+  },
+  eyebrow: "Marketing assets",
+  title: "Merch",
+  introduction:
+    "Print-ready logos for shirts, stickers, and anything else that goes to a print shop. Every file is an SVG sized in millimeters, with each color as one plain outline and the name already turned into shapes, so a print shop can use it as it is. Download one below, or open it in the builder to change its layout, color, or size.",
+  library: {
+    title: "Ready to print",
+    description:
+      "Built by <code>pnpm build:merch</code>, each shown on the shirt color it is meant for. The one-color files use pure white or black, because on fabric the color is ink.",
+    size: (width: string, height: string) => `${width} × ${height} mm`,
+    hairline: (mm: string) => `hairlines ${mm} mm`,
+    download: "Download SVG",
+    downloadLabel: (title: string) => `Download ${title} as SVG`,
+    customize: "Open in builder",
+    previewAlt: (title: string) => `${title}, on a shirt-colored background`,
+    shirts: { dark: "For dark shirts", light: "For light shirts" },
+  },
+  variants: {
+    "lockup-white": {
+      title: "Lockup, white",
+      description: "The tile with the keys cut out, and the name beside it. The shirt shows through as the keys.",
+    },
+    "lockup-black": {
+      title: "Lockup, black",
+      description:
+        "The same in black. The tile reads dark here, unlike the standard logo, because a light tile disappears on a light shirt.",
+    },
+    "tile-knockout": {
+      title: "Tile, cut out",
+      description: "The logo in one color: a white tile with the keys and hairlines cut out of it.",
+    },
+    tile: {
+      title: "Standard logo",
+      description: "The light tile with the dark keys, in the brand colors, as two pieces that print side by side.",
+    },
+    "glyph-white": {
+      title: "Keys, white",
+      description: "The keys and hairlines alone, with no tile.",
+    },
+    "glyph-black": {
+      title: "Keys, black",
+      description: "The keys and hairlines alone, in black.",
+    },
+    "wordmark-white": {
+      title: "Name, white",
+      description: "The name alone, set in Geist Mono and turned into outlines.",
+    },
+    "wordmark-black": {
+      title: "Name, black",
+      description: "The name alone, in black.",
+    },
+  } as Record<string, { title: string; description: string }>,
+  builder: {
+    title: "Builder",
+    description:
+      "Lay out the logo and the name, choose colors and a print size, and download the SVG. The address bar keeps the layout, so a link opens it exactly as you left it.",
+    layout: {
+      label: "Layout",
+      options: { horizontal: "Side by side", stacked: "Stacked", mark: "Logo only", wordmark: "Name only" },
+    },
+    mark: {
+      label: "Logo",
+      options: { knockout: "Tile, cut out", glyph: "Keys only", tile: "Two-color tile" },
+      hints: {
+        knockout: "One color. The shirt shows through as the keys.",
+        glyph: "One color. The keys and hairlines, with no tile.",
+        tile: "Two colors, printed as two pieces that do not overlap.",
+      },
+    },
+    colors: {
+      label: "Colors",
+      ink: "Ink",
+      inkWithTile: "Name",
+      tile: "Tile",
+      glyph: "Keys",
+      white: "White",
+      black: "Black",
+      brand: "Brand colors",
+      pick: (name: string) => `Choose the ${name.toLowerCase()} color`,
+    },
+    proportions: {
+      label: "Proportions",
+      hint: "Both are measured against the logo's height.",
+      wordmarkScale: "Name size",
+      gap: "Gap",
+      percent: (value: number) => `${value}%`,
+      reset: "Match the social lockup",
+    },
+    size: {
+      label: "Print size",
+      side: { width: "Width", height: "Height" },
+      unit: "mm",
+    },
+    shirt: {
+      label: "Shirt color",
+      hint: "Only for the preview. The file has no background.",
+      options: { black: "Black", white: "White", gray: "Heather gray", navy: "Navy" },
+      custom: "Custom shirt color",
+    },
+    previewLabel: (width: string, height: string) => `Preview of the layout, ${width} × ${height} mm`,
+    summary: {
+      size: (width: string, height: string) => `${width} × ${height} mm`,
+      hairline: (mm: string) => `Hairlines print ${mm} mm wide.`,
+      thin: (mm: string, minimum: string) =>
+        `Hairlines print ${mm} mm wide, under ${minimum} mm. Print it larger, or ask your print shop what it can hold.`,
+    },
+    download: "Download SVG",
+    copyLink: "Copy link",
+    copied: "Link copied",
+    reset: "Start over",
+  },
+} as const
+
 export const motionLibraryCopy = {
   metadata: {
     title: "Motion library",
@@ -2026,6 +2143,10 @@ export const adminCopy = {
     present: {
       title: "Present",
       description: "A full-screen card for a second display: the logo flips to a QR code, with a note above it.",
+    },
+    merch: {
+      title: "Merch",
+      description: "Print-ready logos for shirts, and a builder for new layouts, colors, and sizes.",
     },
     modelGenerator: {
       title: "Model generator",

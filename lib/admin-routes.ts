@@ -22,6 +22,7 @@ export const adminRoutePrefixes = [
   "/emails",
   "/login",
   "/marketing-copy",
+  "/merch",
   "/motion",
   "/social-editor",
   "/social/editor",
