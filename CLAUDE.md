@@ -31,6 +31,7 @@ yarn lockfiles).
 | `pnpm build:social` | Regenerate every social asset in `public/social/` from `content/social/` |
 | `pnpm build:motion` | Render every motion definition in `content/motion/` into `public/motion/` (`--only <slug>` for one) |
 | `pnpm build:emails` | Regenerate every email in `public/emails/` from `content/emails/` |
+| `pnpm build:merch` | Regenerate the print-ready logo SVGs in `public/merch/` (`--only <slug>` for one, `--mm <n>` to resize) |
 | `pnpm build:creative` | Regenerate the App Store header, search results, universal, and In-App Event images in `public/app-store-creative/` |
 
 There is no test suite. `pnpm check` is the gate.
@@ -308,6 +309,12 @@ These categories of files in `public/` are **outputs — edit the generator, not
   snippet instead of holding words — from `content/motion/snippets.yml`, `locales/vocabulary.json`,
   or a `content/social/` still — and is resolved at preview and render time, so editing a snippet
   changes every video that links it on its next render.
+- **Merch logos** (`public/merch/<slug>.svg`) — `pnpm build:merch`, from `design/mark.json` through
+  `scripts/lib/chordlist-mark.mjs`. Each file is sized in millimetres for a print shop. The glyph only
+  variants draw each key and its hairline as one outline, so a plotter cutting flex or vinyl does not
+  cut across a key, and use pure `#FFFFFF`/`#000000` because on a shirt the color is ink. The tile is
+  the standard logo in the brand colors. Variants and sizes live in the script's `CONFIG` block; the
+  build warns when a hairline drops below `minimumLineMm`.
 - **App Store screenshot sets** (`public/app-store-screenshots/`, for iPhone, iPad, and both iPhone Duo displays, plus `manifest.json` and the ZIPs
   in `downloads/`) — `pnpm build:screens`. Art direction lives in the script's `CONFIG` block; the
   words live in `scripts/lib/app-store-copy.mjs`, keyed by language and then slide, and read shared

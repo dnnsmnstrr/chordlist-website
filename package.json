@@ -12,6 +12,7 @@
     "build:icons": "node scripts/build-icons.mjs",
     "build:og": "node scripts/build-og-image.mjs && node scripts/build-page-og.mjs && node scripts/build-blog-og.mjs",
     "build:emails": "node scripts/build-emails.mjs",
+    "build:merch": "node scripts/build-merch.mjs",
     "brevo:campaign": "node scripts/brevo-campaign.mjs",
     "build:social": "node scripts/build-social.mjs",
     "build:motion": "pnpm sync:motion && tsx scripts/build-motion.ts",
