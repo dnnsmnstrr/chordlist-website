@@ -313,7 +313,9 @@ These categories of files in `public/` are **outputs — edit the generator, not
   `scripts/lib/chordlist-mark.mjs`. Each file is sized in millimetres for a print shop. The glyph only
   variants draw each key and its hairline as one outline, so a plotter cutting flex or vinyl does not
   cut across a key, and use pure `#FFFFFF`/`#000000` because on a shirt the color is ink. The tile is
-  the standard logo in the brand colors. Variants and sizes live in the script's `CONFIG` block; the
+  the standard logo in the brand colors. `tile-knockout` is the white tile with the glyph cut out, so on a
+  dark shirt the fabric becomes the glyph; it is plain filled outlines, no mask or clip, because print
+  and cutting software do not all honor those. Variants and sizes live in the script's `CONFIG` block; the
   build warns when a hairline drops below `minimumLineMm`.
 - **App Store screenshot sets** (`public/app-store-screenshots/`, for iPhone, iPad, and both iPhone Duo displays, plus `manifest.json` and the ZIPs
   in `downloads/`) — `pnpm build:screens`. Art direction lives in the script's `CONFIG` block; the
