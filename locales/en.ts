@@ -946,6 +946,24 @@ export const faqCopy = {
       link: { href: "/chordlink", label: "See chordlink" },
     },
     {
+      question: "Is it actually free?",
+      keywords: searchAliases(
+        "free",
+        "diy",
+        "do it yourself",
+        "build my own",
+        "make my own",
+        "print my own",
+        "3d printer",
+        "stl",
+        "model generator",
+        "homemade",
+        "no charge",
+      ),
+      answer: `Building your own chordlink is. If you have a 3D printer, the model, the browser-based STL generator, a personal chordlink link, and the instructions for programming a tag are free for personal use, though not for commercial purposes. You supply the filament and a rewritable NFC tag. A chordlink you printed yourself opens the library, shuffles, or adds a song exactly like a first-edition one. It does not include ${siteConfig.name} unlimited, which comes with the first edition, and the app itself stays free for up to ${siteConfig.freeSongLimit} songs.`,
+      link: { href: "/chordlink/diy", label: "Print and program your own" },
+    },
+    {
       question: "Which devices are supported?",
       keywords: searchAliases(
         "compatibility",
