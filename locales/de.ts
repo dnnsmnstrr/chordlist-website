@@ -388,6 +388,25 @@ export const faqCopy: Localized<typeof enFaq> = {
       link: { href: "/de/chordlink", label: "chordlink ansehen" },
     },
     {
+      question: "Ist das wirklich kostenlos?",
+      keywords: [
+        "kostenlos",
+        "gratis",
+        "umsonst",
+        "DIY",
+        "selbst bauen",
+        "selbst drucken",
+        "3D-Drucker",
+        "STL",
+        "Modellgenerator",
+        "free",
+        "diy",
+        "3d printer",
+      ],
+      answer: `Einen chordlink selbst zu bauen, ist es. Mit einem eigenen 3D-Drucker sind das Modell, der STL-Generator im Browser, ein persönlicher chordlink-Link und die Anleitung zum Programmieren eines Tags für die persönliche Nutzung kostenlos, aber nicht für kommerzielle Zwecke. Filament und einen wiederbeschreibbaren NFC-Tag bringst du selbst mit. Ein selbst gedruckter chordlink öffnet die ${term("library", "de")}, wählt zufällig einen Song oder legt einen Song an, genau wie einer aus der ersten Edition. ${siteConfig.name} unlimited ist nicht enthalten, das gehört zur ersten Edition, und die App selbst bleibt für bis zu ${siteConfig.freeSongLimit} Songs kostenlos.`,
+      link: { href: "/de/chordlink/diy", label: "Selbst drucken und programmieren" },
+    },
+    {
       question: "Welche Geräte werden unterstützt?",
       keywords: [
         "Kompatibilität",

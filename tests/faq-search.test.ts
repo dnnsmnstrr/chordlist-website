@@ -56,6 +56,8 @@ const faqQueries: ReadonlyArray<[query: string, questionContains: string]> = [
   ["android", "Android"],
   ["nfc tag", "chordlink"],
   ["chordlink", "chordlink"],
+  ["diy", "actually free"],
+  ["3d printer", "actually free"],
 ]
 
 /**
@@ -120,6 +122,8 @@ const germanFaqQueries: ReadonlyArray<[query: string, questionContains: string]>
   ["preis", "kosten"],
   ["abo", "kosten"],
   ["nfc", "chordlink"],
+  ["selbst drucken", "wirklich kostenlos"],
+  ["diy", "wirklich kostenlos"],
   ["android", "Android"],
 ]
 
