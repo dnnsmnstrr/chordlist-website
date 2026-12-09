@@ -30,6 +30,7 @@ yarn lockfiles).
 | `pnpm build:og` | Regenerate `public/og.png`, one card per static page in `public/og/`, **and** one per blog post in `public/blog/og/` |
 | `pnpm build:social` | Regenerate every social asset in `public/social/` from `content/social/` |
 | `pnpm build:motion` | Render every motion definition in `content/motion/` into `public/motion/` (`--only <slug>` for one) |
+| `pnpm build:christmas` | Zip the carol pack in `public/songs/christmas-carols/` for `/christmas`, which 404s while it is empty |
 | `pnpm build:emails` | Regenerate every email in `public/emails/` from `content/emails/` |
 | `pnpm build:creative` | Regenerate the App Store header, search results, universal, and In-App Event images in `public/app-store-creative/` |
 

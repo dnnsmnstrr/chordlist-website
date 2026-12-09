@@ -14,6 +14,7 @@
     "build:emails": "node scripts/build-emails.mjs",
     "brevo:campaign": "node scripts/brevo-campaign.mjs",
     "build:social": "node scripts/build-social.mjs",
+    "build:christmas": "node scripts/build-christmas-carols.mjs",
     "build:motion": "pnpm sync:motion && tsx scripts/build-motion.ts",
     "video:studio": "pnpm sync:video && pnpm sync:motion && remotion studio video/src/chordlist-entry.ts --public-dir=video/public",
     "video:render:short": "pnpm sync:video && remotion render video/src/chordlist-entry.ts ChordlistPromoShort public/video/chordlist-promo-short-light.mp4 --props=video/render-props/light.json --public-dir=video/public",

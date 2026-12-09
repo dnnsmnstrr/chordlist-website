@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 
 import { getPublishedPosts } from "@/lib/blog"
+import { getChristmasCarols } from "@/lib/christmas-carols"
 import { faqHref } from "@/lib/faq-routes"
 import { imprintHref } from "@/lib/legal-routes"
 import { siteConfig } from "@/lib/site-config"
@@ -12,6 +13,7 @@ export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPublishedPosts()
+  const hasChristmasCarols = (await getChristmasCarols()).length > 0
 
   const pages: MetadataRoute.Sitemap = ["", "/docs", "/blog", "/beta", "/press", "/screens", "/privacy", "/tools/chordpro"].map((path) => ({
     url: `${siteConfig.url}${path}`,
@@ -91,6 +93,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
+  // Listed only while /christmas has songs to offer; without them the page 404s.
+  const seasonalPages: MetadataRoute.Sitemap = hasChristmasCarols
+    ? [{ url: `${siteConfig.url}/christmas`, changeFrequency: "yearly", priority: 0.6 }]
+    : []
+
   const postPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${siteConfig.url}${post.href}`,
     lastModified: new Date(post.publishedISO),
@@ -98,5 +105,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...pages, ...translatedHomes, ...imprintPages, ...faqPages, ...supportPages, ...chordlinkPages, ...postPages]
+  return [...pages, ...translatedHomes, ...imprintPages, ...faqPages, ...supportPages, ...chordlinkPages, ...seasonalPages, ...postPages]
 }

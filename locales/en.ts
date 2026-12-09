@@ -1330,6 +1330,38 @@ export const betaCopy = {
   },
 } as const
 
+export const christmasCopy = {
+  metadata: {
+    title: "Christmas carols",
+    description: `A free set of public-domain Christmas carols with lyrics and chords, as song files ready for ${siteConfig.name}.`,
+  },
+  eyebrow: "Free download",
+  title: "Christmas carols, ready to play",
+  introduction: `A set of well-known carols with their words and chords, as plain song files. Drop them into your songs folder and they open in ${siteConfig.name} like any other song: transpose them, scroll through them, and change whatever you like.`,
+  download: "Download the carols",
+  size: (count: number) => `${count} songs · a .zip of Markdown files`,
+  songs: {
+    title: "What's inside",
+    key: (key: string) => `Key of ${key}`,
+  },
+  steps: {
+    title: "How to add them",
+    items: [
+      "Download the .zip on your iPhone or iPad, then tap it in the <strong>Files</strong> app to unzip it.",
+      "Open the unzipped folder. It holds one folder per artist, each with its songs inside.",
+      `Move those artist folders into your songs folder, then return to ${siteConfig.name} and pull down on the song list.`,
+    ],
+  },
+  rights: {
+    title: "Why these songs",
+    body: "Every song here is in the public domain in both the US and the EU. The words, the English translations, and the melodies all date from long enough ago that nobody holds the rights anymore, so you can print, share, and play them anywhere.",
+  },
+  app: {
+    title: `New to ${siteConfig.name}?`,
+    body: `${siteConfig.name} is a songbook for iPhone and iPad that keeps every song as a Markdown file in a folder you choose. It is free for your first ${siteConfig.freeSongLimit} songs.`,
+  },
+} as const
+
 export const privacyCopy = {
   metadata: {
     title: "Privacy Policy",

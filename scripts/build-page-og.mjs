@@ -70,6 +70,11 @@ const CONFIG = {
       description: "Try the next version of chordlist early through TestFlight, and help shape what ships.",
     },
     {
+      slug: "christmas",
+      title: "Christmas Carols",
+      description: "Free public-domain carols with lyrics and chords, as song files for chordlist.",
+    },
+    {
       slug: "press",
       title: "Press Kit",
       description: "Product details, screenshots, and press contacts.",
