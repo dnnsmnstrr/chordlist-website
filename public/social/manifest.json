@@ -122,6 +122,41 @@
     ]
   },
   {
+    "slug": "christmas-carols",
+    "template": "statement",
+    "alt": "A dark chordlist card reading \"Christmas carols, lyrics and chords, free to play.\"",
+    "caption": "A free set of public-domain Christmas carols, with their words and chords, as plain song files.\nUnzip them into your songs folder and they open in chordlist like any other song: transpose,\nscroll, and make them your own.\n\nchordlist.app/christmas",
+    "hashtags": [
+      "christmascarols",
+      "guitarchords",
+      "songbook",
+      "musicapp",
+      "iosapp"
+    ],
+    "created": "2026-12-09",
+    "scheduled": null,
+    "outputs": [
+      {
+        "format": "card",
+        "file": "public/social/christmas-carols/card.png",
+        "width": 1200,
+        "height": 630
+      },
+      {
+        "format": "post",
+        "file": "public/social/christmas-carols/post.png",
+        "width": 1080,
+        "height": 1350
+      },
+      {
+        "format": "story",
+        "file": "public/social/christmas-carols/story.png",
+        "width": 1080,
+        "height": 1920
+      }
+    ]
+  },
+  {
     "slug": "coming-soon",
     "template": "statement",
     "alt": "A black-and-white photograph of a smartphone resting on open sheet music, overlaid with the words “Coming soon to an iPhone near you.”",

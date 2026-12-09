@@ -1,5 +1,6 @@
 import { siteConfig } from "@/lib/site-config"
 import {
+  christmasCopy as enChristmas,
   commonCopy as en,
   faqCopy as enFaq,
   homeCopy as enHome,
@@ -626,4 +627,40 @@ export const screenshotGalleryCopy: Localized<typeof enScreenshotGallery> = {
 
 // Referenced so the launch date stays wired up the way `en.ts` has it; the objects that use it are
 // not translated yet.
+export const christmasCopy: Localized<typeof enChristmas> = {
+  metadata: {
+    title: "Weihnachtslieder",
+    description: `Bekannte Weihnachtslieder mit Text und Akkorden, gemeinfrei und kostenlos, als Songdateien für ${siteConfig.name}.`,
+  },
+  eyebrow: "Kostenloser Download",
+  title: "Weihnachtslieder zum Mitspielen",
+  introduction: `Bekannte Weihnachtslieder mit Text und Akkorden, als einfache Songdateien. Leg sie in deinen Song-Ordner, und sie öffnen sich in ${siteConfig.name} wie jeder andere Song: transponieren, scrollen und anpassen, wie du willst.`,
+  download: "Lieder herunterladen",
+  size: (count: number) => `${count} Lieder · eine .zip mit Markdown-Dateien`,
+  songs: {
+    title: "Was drin ist",
+    key: (key: string) => `Tonart ${key}`,
+  },
+  steps: {
+    title: "So fügst du sie hinzu",
+    items: [
+      "Lade die .zip auf deinem iPhone oder iPad herunter und tippe sie in der <strong>Dateien</strong>-App an, um sie zu entpacken.",
+      `Öffne den entpackten Ordner. Darin liegt ein Ordner pro ${term("artist", "de")}, jeweils mit seinen Songs.`,
+      `Verschieb diese ${term("artist", "de")}-Ordner in deinen Song-Ordner, geh zurück zu ${siteConfig.name} und zieh die ${term("library", "de")} nach unten.`,
+    ],
+  },
+  rights: {
+    title: "Warum diese Lieder",
+    body: "Alle Lieder hier sind in den USA und in der EU gemeinfrei: Text und Melodie sind so alt, dass niemand mehr Rechte daran hält. Du kannst sie also ausdrucken, teilen und überall spielen.",
+  },
+  app: {
+    title: `Neu bei ${siteConfig.name}?`,
+    body: `${siteConfig.name} ist ein Songbook für iPhone und iPad, das jeden Song als Markdown-Datei in einem Ordner deiner Wahl speichert. Die ersten ${siteConfig.freeSongLimit} Songs sind kostenlos.`,
+  },
+  languageHint: {
+    text: "Lieber deutsche Weihnachtslieder?",
+    link: "Zur deutschen Sammlung",
+  },
+} as const
+
 export const launchDateDisplay = launchDate

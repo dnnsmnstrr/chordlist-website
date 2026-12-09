@@ -25,7 +25,13 @@ const nextConfig = {
     "/blog": ["./content/blog/**/*"],
     "/blog/[slug]": ["./content/blog/**/*"],
     "/blog/rss.xml": ["./content/blog/**/*"],
-    "/sitemap.xml": ["./content/blog/**/*"],
+    // ...and the Christmas collection, which it lists only once its songs and zip are there.
+    "/sitemap.xml": [
+      "./content/blog/**/*",
+      "./public/songs/christmas-carols/**/*",
+      "./public/songs/chordlist-christmas-carols.zip",
+      "./public/songs/chordlist-weihnachtslieder.zip",
+    ],
     "/api/search/[language]": ["./content/blog/**/*"],
     // Read at request time from docs/, which nothing imports.
     "/marketing-copy": ["./docs/launch-copy.md"],
