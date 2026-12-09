@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 
 import { getPublishedPosts } from "@/lib/blog"
 import { getChristmasCarols } from "@/lib/christmas-carols"
+import { christmasHref } from "@/lib/christmas-routes"
 import { faqHref } from "@/lib/faq-routes"
 import { imprintHref } from "@/lib/legal-routes"
 import { siteConfig } from "@/lib/site-config"
@@ -13,7 +14,7 @@ export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPublishedPosts()
-  const hasChristmasCarols = (await getChristmasCarols()).length > 0
+  const christmasCarols = await Promise.all(languages.map((language) => getChristmasCarols(language)))
 
   const pages: MetadataRoute.Sitemap = ["", "/docs", "/blog", "/beta", "/press", "/screens", "/privacy", "/tools/chordpro"].map((path) => ({
     url: `${siteConfig.url}${path}`,
@@ -93,10 +94,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
-  // Listed only while /christmas has songs to offer; without them the page 404s.
-  const seasonalPages: MetadataRoute.Sitemap = hasChristmasCarols
-    ? [{ url: `${siteConfig.url}/christmas`, changeFrequency: "yearly", priority: 0.6 }]
-    : []
+  // Each language's Christmas page is listed only while it has songs to offer; without them it 404s.
+  const christmasLanguages = languages.filter((_, index) => (christmasCarols[index]?.length ?? 0) > 0)
+  const christmasAlternates = Object.fromEntries(
+    christmasLanguages.map((language) => [
+      dictionary(language).locale.htmlLang,
+      `${siteConfig.url}${christmasHref[language]}`,
+    ]),
+  )
+  const seasonalPages: MetadataRoute.Sitemap = christmasLanguages.map((language) => ({
+    url: `${siteConfig.url}${christmasHref[language]}`,
+    changeFrequency: "yearly",
+    priority: 0.6,
+    alternates: { languages: christmasAlternates },
+  }))
 
   const postPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${siteConfig.url}${post.href}`,

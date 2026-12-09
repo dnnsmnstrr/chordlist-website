@@ -43,6 +43,7 @@ export type Dictionary = {
   readonly faq: Localized<typeof en.faqCopy>
   readonly piano: Localized<typeof en.pianoCopy>
   readonly screenshotGallery: Localized<typeof en.screenshotGalleryCopy>
+  readonly christmas: Localized<typeof en.christmasCopy>
 }
 
 const chrome = {
@@ -55,6 +56,7 @@ const chrome = {
     faq: en.faqCopy,
     piano: en.pianoCopy,
     screenshotGallery: en.screenshotGalleryCopy,
+    christmas: en.christmasCopy,
   },
   de: {
     locale: de.locale,
@@ -65,6 +67,7 @@ const chrome = {
     faq: de.faqCopy,
     piano: de.pianoCopy,
     screenshotGallery: de.screenshotGalleryCopy,
+    christmas: de.christmasCopy,
   },
 } as const satisfies Record<Language, Omit<Dictionary, "home">>
 

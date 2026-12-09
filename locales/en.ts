@@ -1360,6 +1360,11 @@ export const christmasCopy = {
     title: `New to ${siteConfig.name}?`,
     body: `${siteConfig.name} is a songbook for iPhone and iPad that keeps every song as a Markdown file in a folder you choose. It is free for your first ${siteConfig.freeSongLimit} songs.`,
   },
+  // Shown, in this language, on the other languages' pages to a visitor whose browser prefers it.
+  languageHint: {
+    text: "Prefer carols in English?",
+    link: "Get the English collection",
+  },
 } as const
 
 export const privacyCopy = {

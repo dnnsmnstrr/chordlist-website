@@ -30,6 +30,7 @@ const nextConfig = {
       "./content/blog/**/*",
       "./public/songs/christmas-carols/**/*",
       "./public/songs/chordlist-christmas-carols.zip",
+      "./public/songs/chordlist-weihnachtslieder.zip",
     ],
     "/api/search/[language]": ["./content/blog/**/*"],
     // Read at request time from docs/, which nothing imports.

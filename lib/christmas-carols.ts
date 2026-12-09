@@ -6,16 +6,22 @@ import path from "node:path"
 import { parse } from "yaml"
 
 import { splitFrontmatter } from "@/lib/frontmatter"
+import type { Language } from "@/locales"
 
 /**
- * The free Christmas collection: the public-domain carol pack prepared in chordlist-backend, copied
- * into `public/songs/christmas-carols/` as `Artist/Title.md`, and the zip of that folder that
+ * The free Christmas collections, one per language: song files in
+ * `public/songs/christmas-carols/<language>/<Artist>/<Title>.md`, and the zip of each folder that
  * `pnpm build:christmas` makes. The page lists what is in the folder, so the list and the download
- * cannot disagree.
+ * cannot disagree. The English set is the public-domain carol pack prepared in chordlist-backend.
  */
-export const christmasCarolsFolder = path.join(process.cwd(), "public", "songs", "christmas-carols")
-export const christmasCarolsZipName = "chordlist-christmas-carols.zip"
-export const christmasCarolsZipHref = `/songs/${christmasCarolsZipName}`
+export const christmasCarolsZipName = {
+  en: "chordlist-christmas-carols.zip",
+  de: "chordlist-weihnachtslieder.zip",
+} as const satisfies Record<Language, string>
+
+export function christmasCarolsZipHref(language: Language) {
+  return `/songs/${christmasCarolsZipName[language]}`
+}
 
 export type ChristmasCarol = {
   title: string
@@ -24,27 +30,29 @@ export type ChristmasCarol = {
 }
 
 /**
- * Every song in the collection, sorted by title. Empty until the export has been copied in and zipped,
- * which is what keeps /christmas a 404 rather than a page with nothing to download.
+ * Every song in a language's collection, sorted by title. Empty until its files and zip are there,
+ * which is what keeps that language's page a 404 rather than a page with nothing to download.
  */
-export async function getChristmasCarols(): Promise<ChristmasCarol[]> {
-  if (!existsSync(path.join(process.cwd(), "public", "songs", christmasCarolsZipName))) return []
+export async function getChristmasCarols(language: Language): Promise<ChristmasCarol[]> {
+  const songs = path.join(process.cwd(), "public", "songs")
+  if (!existsSync(path.join(songs, christmasCarolsZipName[language]))) return []
 
-  const artists = await readdir(christmasCarolsFolder, { withFileTypes: true }).catch(() => [])
+  const folder = path.join(songs, "christmas-carols", language)
+  const artists = await readdir(folder, { withFileTypes: true }).catch(() => [])
   const carols: ChristmasCarol[] = []
 
   for (const artist of artists) {
     if (!artist.isDirectory() || artist.name.startsWith(".")) continue
-    const files = await readdir(path.join(christmasCarolsFolder, artist.name))
+    const files = await readdir(path.join(folder, artist.name))
 
     for (const file of files) {
       if (!file.endsWith(".md")) continue
-      const source = await readFile(path.join(christmasCarolsFolder, artist.name, file), "utf8")
+      const source = await readFile(path.join(folder, artist.name, file), "utf8")
       carols.push(readCarol(source, artist.name, file.slice(0, -".md".length)))
     }
   }
 
-  return carols.sort((a, b) => a.title.localeCompare(b.title, "en"))
+  return carols.sort((a, b) => a.title.localeCompare(b.title, language))
 }
 
 /** The frontmatter wins, as in the app; the file and folder names stand in for anything it leaves out. */
