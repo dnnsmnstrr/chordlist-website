@@ -946,6 +946,23 @@ export const faqCopy = {
       link: { href: "/chordlink", label: "See chordlink" },
     },
     {
+      question: "Is a DIY chordlink actually free?",
+      keywords: searchAliases(
+        "diy",
+        "free",
+        "3d print",
+        "print my own",
+        "make my own",
+        "stl",
+        "model generator",
+        "nfc tag",
+        "diy price",
+        "unlimited",
+      ),
+      answer: `Yes. The model generator, its STL files, and the instructions for programming a tag cost nothing for a personal chordlink; you only pay for your own filament and NFC tag. A home-made chordlink works with the app just like the first edition. It does not include ${siteConfig.name} unlimited, but once the app has read your tag through the iOS notification, it offers you unlimited at a lower DIY price. Selling chordlinks made from the model, or using it commercially in any other way, is not allowed.`,
+      link: { href: "/chordlink/diy", label: "DIY instructions" },
+    },
+    {
       question: "Which devices are supported?",
       keywords: searchAliases(
         "compatibility",

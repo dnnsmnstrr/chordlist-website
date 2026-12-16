@@ -567,7 +567,9 @@ The bilingual instructions at `/chordlink/diy` and `/de/chordlink/diy` recommend
 link IDs so separate home-made tags can have independent actions. These IDs are public routing
 identifiers, not globally unique credentials. The DIY page
 must continue to state that self-printed tags are outside the official edition and do not include
-the paid unlimited entitlement.
+the paid unlimited entitlement. It also says that the app offers unlimited at a lower DIY price once
+it has read a tag through the iOS notification (the app's `ChordLinkTagScan`; a Shortcuts
+automation never counts), without naming the price, which App Store Connect sets per storefront.
 
 ## Localization
 

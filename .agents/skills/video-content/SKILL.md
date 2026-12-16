@@ -64,7 +64,8 @@ chordlink, the NFC tag (facts in `lib/site-config.ts` under `chordlink`, and the
   open the library, shuffle, or add a song; every later tap goes straight there.
 - First edition of 20, 10 for sale, €9.99 including postage within Germany only, and it comes with
   chordlist unlimited. The model generator and setup instructions are free for people who print
-  their own.
+  their own, and once the app has read a home-made tag it offers chordlist unlimited at a lower DIY
+  price (never name the amount).
 - Hooks that sell it ("ten for sale", "buy", the price as an offer) wait until the sales switch is
   open. Read the current state from the backend or ask; never assume.
 
