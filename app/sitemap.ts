@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next"
 
 import { getPublishedPosts } from "@/lib/blog"
+import { getChristmasCarols } from "@/lib/christmas-carols"
+import { christmasHref } from "@/lib/christmas-routes"
 import { faqHref } from "@/lib/faq-routes"
 import { imprintHref } from "@/lib/legal-routes"
 import { siteConfig } from "@/lib/site-config"
@@ -12,6 +14,7 @@ export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPublishedPosts()
+  const christmasCarols = await Promise.all(languages.map((language) => getChristmasCarols(language)))
 
   const pages: MetadataRoute.Sitemap = ["", "/docs", "/blog", "/beta", "/press", "/screens", "/privacy", "/tools/chordpro"].map((path) => ({
     url: `${siteConfig.url}${path}`,
@@ -91,6 +94,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
+  // Each language's Christmas page is listed only while it has songs to offer; without them it 404s.
+  const christmasLanguages = languages.filter((_, index) => (christmasCarols[index]?.length ?? 0) > 0)
+  const christmasAlternates = Object.fromEntries(
+    christmasLanguages.map((language) => [
+      dictionary(language).locale.htmlLang,
+      `${siteConfig.url}${christmasHref[language]}`,
+    ]),
+  )
+  const seasonalPages: MetadataRoute.Sitemap = christmasLanguages.map((language) => ({
+    url: `${siteConfig.url}${christmasHref[language]}`,
+    changeFrequency: "yearly",
+    priority: 0.6,
+    alternates: { languages: christmasAlternates },
+  }))
+
   const postPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${siteConfig.url}${post.href}`,
     lastModified: new Date(post.publishedISO),
@@ -98,5 +116,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...pages, ...translatedHomes, ...imprintPages, ...faqPages, ...supportPages, ...chordlinkPages, ...postPages]
+  return [...pages, ...translatedHomes, ...imprintPages, ...faqPages, ...supportPages, ...chordlinkPages, ...seasonalPages, ...postPages]
 }
