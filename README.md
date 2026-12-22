@@ -549,7 +549,7 @@ the operator, legal name, and postal address, which a commercial email from Germ
 
 ### Public chordlink model
 
-`public/model.html` is a self-contained 3D configurator and STL exporter that can also be downloaded
+`public/model.html` is a self-contained 3D configurator and STL/3MF exporter that can also be downloaded
 and shared as one file. Its public default is deliberately unnumbered:
 
 - `/model.html` — unnumbered model.
@@ -557,7 +557,16 @@ and shared as one file. Its public default is deliberately unnumbered:
 - `/model.html?nfc=1&numbering=1` — opt-in personal numbering controls.
 - `/model.html?mini=1` — the 20 mm tile: wider key gaps and no wordmark, which is too fine to
   print at that size. Tile size goes down to 20 mm on every variant, and the wordmark has its own
-  toggle.
+  toggle. Its tag starts at 15 mm, the largest that fits.
+
+With the NFC cavity on, the tile and plate grow to hold the chosen tag. Downloads are one STL, a
+two-color 3MF with the tile on filament 1 and the logo and lettering on filament 2, or both parts as
+separate STLs in a ZIP.
+
+The control panel is written in the `chordlink-panel-html`, `chordlink-panel-css`, and
+`chordlink-panel-js` blocks near the top of the file. Edit those, not the bundled template. The tag
+presets are the `TAGS` list in the JS block, with the diameter and thickness the maker or shop lists;
+add one only with measured or published dimensions. The pocket is rounded up to whole 0.2 mm layers.
 
 The product page uses `ChordlinkModelViewer` to render the optimized static
 `/models/chordlink.glb` directly on a transparent stage. The DIY page has a single model action that
