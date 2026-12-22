@@ -261,6 +261,7 @@ test("the model leaves room for the tag and a printable wordmark under it", asyn
   const model = await readFile("public/model.html", "utf8")
   assert.match(model, /v\.size = Math\.max\(v\.size, v\.tag \+ 5\)/)
   assert.match(model, /v\.plate = Math\.max\(v\.plate, /)
+  assert.match(model, /name: 'Bambu Lab NFC tag', tag: 25, tagH: 0\.85/)
   assert.match(model, /sealed \? plate - roof \/ MM - tagH : plate/)
 })
 

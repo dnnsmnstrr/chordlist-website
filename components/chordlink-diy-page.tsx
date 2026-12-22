@@ -25,7 +25,7 @@ const copy = {
     ],
     stepsTitle: "From model to first scan",
     steps: [
-      ["Configure", "Open the generator. Enter the measured tag diameter and thickness. For the simplest assembly, enable “open at bottom” so the NFC tag can be fitted after printing."],
+      ["Configure", "Open the generator and choose your tag from the list, or enter its measured diameter and thickness. For the simplest assembly, choose “Open at the bottom” so the NFC tag can be fitted after printing."],
       ["Print", "Export a two-color 3MF, one STL, or the aligned two-color parts. A sealed pocket requires a correctly timed slicer pause and a tag rated for the temperatures involved; use the open recess unless you have tested that workflow."],
       ["Choose a link", "Generate a six-digit personal link below. Use a different link for each chordlink if you want different actions on the same device."],
       ["Program and test", "Write the complete HTTPS link to the NFC tag. Test it before locking the tag, covering the recess, or attaching chordlink to anything."],
@@ -56,7 +56,7 @@ const copy = {
     ],
     stepsTitle: "Vom Modell zum ersten Scan",
     steps: [
-      ["Konfigurieren", "Öffne den Generator. Trage den gemessenen Durchmesser und die Dicke des Tags ein. Aktiviere für die einfachste Montage „open at bottom“, damit du den NFC-Tag nach dem Druck einsetzen kannst."],
+      ["Konfigurieren", "Öffne den Generator und wähle deinen Tag aus der Liste, oder trage den gemessenen Durchmesser und die Dicke ein. Wähle für die einfachste Montage „Open at the bottom“, damit du den NFC-Tag nach dem Druck einsetzen kannst."],
       ["Drucken", "Exportiere eine zweifarbige 3MF-Datei, eine STL-Datei oder die ausgerichteten Teile für den Zweifarbdruck. Ein eingeschlossenes Tag erfordert eine passend gesetzte Druckpause und einen Tag, der die Temperaturen verträgt."],
       ["Link auswählen", "Erzeuge unten einen persönlichen sechsstelligen Link. Verwende für jeden chordlink, der auf demselben Gerät eine andere Aktion ausführen soll, einen eigenen Link."],
       ["Programmieren und testen", "Schreibe den vollständigen HTTPS-Link auf den NFC-Tag. Teste ihn, bevor du den Tag sperrst, die Aussparung abdeckst oder den chordlink befestigst."],

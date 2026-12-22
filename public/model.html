@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>chordlist mark — 3D print model</title>
+  <title>chordlink generator — 3D print model</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { background: #faf9f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -30,6 +30,363 @@
 </div>
   <div id="__bundler_loading">Unpacking...</div>
 
+  <script type="text/plain" id="chordlink-panel-js">
+const byId = (id) => document.getElementById(id);
+const ui = {
+  size: byId('size'),
+  plate: byId('plate'),
+  pad: byId('pad'),
+  stem: byId('stem'),
+  nfc: byId('nfc'),
+  tag: byId('tag'),
+  tagH: byId('tagh'),
+  edge: byId('edge'),
+  openBottom: byId('open'),
+  relief: byId('relief'),
+  num: document.getElementById('num'),
+  digits: byId('digits'),
+  numH: document.getElementById('numh'),
+  markH: byId('markh'),
+  numberTop: document.getElementById('numtop'),
+  depth: byId('depth'),
+  inlay: byId('inlay'),
+  inlayGap: byId('gap'),
+  mark: byId('mark')
+};
+const nFrom = document.getElementById('nfrom');
+const nTo = byId('nto');
+const batchNote = byId('batch-note');
+const padWidth = () => Math.min(4, Math.max(1, Math.round(Number(ui.digits.value) || 1)));
+const pad = (n) => String(n).padStart(padWidth(), '0');
+
+// Diameter and thickness as each maker or shop lists them, in mm:
+// Bambu Lab store (25 x 0.85, rated -25 to 55 °C), GoToTags (25 mm sticker, 30 mm sticker,
+// PVC token, on-metal token), Shop NFC (22 mm PET), Digitec (25 mm coin).
+const TAGS = [
+  { name: 'Bambu Lab NFC tag', tag: 25, tagH: 0.85, maxTemperature: 55 },
+  { name: 'Any sticker up to 27 mm', tag: 27, tagH: 0.4 },
+  { name: 'Sticker, 22 mm', tag: 22, tagH: 0.5 },
+  { name: 'Sticker, 25 mm', tag: 25, tagH: 0.35 },
+  { name: 'Sticker, 30 mm', tag: 30, tagH: 0.3 },
+  { name: 'Plastic coin, 25 mm', tag: 25, tagH: 0.9 },
+  { name: 'Plastic coin, 30 mm', tag: 30, tagH: 1 },
+  { name: 'On-metal coin, 30 mm', tag: 30, tagH: 1.2 }
+];
+// The small tile needs wider lines, and has no room for readable lettering.
+const TILES = [
+  { name: 'Mini', size: 20, stem: 5, mark: false },
+  { name: 'Standard', size: 32, stem: 1.5, mark: true },
+  { name: 'Large', size: 40, stem: 1.5, mark: true }
+];
+const mmText = (n, digits = 1) => n.toFixed(digits) + ' mm';
+// A number field can be empty or out of range while someone is typing in it.
+const read = (el) => {
+  const n = el.value === '' ? NaN : Number(el.value);
+  return Number.isFinite(n) ? Math.min(Number(el.max), Math.max(Number(el.min), n)) : Number(el.defaultValue);
+};
+
+const tagPreset = byId('tag-preset');
+for (const [i, t] of TAGS.entries()) tagPreset.add(new Option(`${t.name} (${t.tag} × ${t.tagH} mm)`, i));
+tagPreset.add(new Option('Other size', 'custom'));
+const tilePresets = TILES.map((tile) => {
+  const label = document.createElement('label');
+  label.innerHTML = `<input type="radio" name="tile"><span>${tile.name}<small>${tile.size} mm</small></span>`;
+  byId('tile-presets').append(label);
+  return label.firstChild;
+});
+const pockets = [...document.querySelectorAll('input[name=pocket]')];
+
+const apply = (first) => {
+  const v = {
+    size: read(ui.size),
+    plate: read(ui.plate),
+    pad: read(ui.pad),
+    stem: read(ui.stem),
+    nfc: ui.nfc.checked,
+    tag: read(ui.tag),
+    tagH: read(ui.tagH),
+    edge: read(ui.edge),
+    openBottom: ui.openBottom.checked,
+    relief: read(ui.relief),
+    num: pad(Math.round(Number(ui.num.value) || 0)),
+    numH: read(ui.numH),
+    markH: read(ui.markH),
+    numberTop: ui.numberTop.checked,
+    depth: read(ui.depth),
+    inlay: ui.inlay.checked,
+    inlayGap: read(ui.inlayGap),
+    numbering: window.CHORDLINK_NUMBERING_ENABLED === true,
+    mark: ui.mark.checked
+  };
+
+  // The presets show what the values are, however they got there: picked,
+  // typed, or loaded from saved settings.
+  const known = TAGS.findIndex(t => t.tag === v.tag && t.tagH === v.tagH);
+  tagPreset.value = known < 0 ? 'custom' : String(known);
+  tilePresets.forEach((radio, i) => { radio.checked = TILES[i].size === v.size; });
+  for (const radio of pockets) radio.checked = (radio.value === 'open') === v.openBottom;
+  byId('tag-options').hidden = !v.nfc;
+
+  // The sliders keep what was asked for; the tile that gets built is never too
+  // small for its tag. The pocket is a whole number of 0.2 mm layers, so a
+  // 0.85 mm tag gets 1 mm and stays clear of the nozzle.
+  const asked = { size: v.size, plate: v.plate };
+  if (v.nfc) {
+    v.tagH = Math.round(Math.ceil(v.tagH / 0.2 - 1e-6) * 2) / 10;
+    v.size = Math.max(v.size, v.tag + 5);
+    v.plate = Math.max(v.plate, Math.round((v.tagH + (v.openBottom ? 0.4 : 0.8)) * 100) / 100);
+  }
+  build(v);
+
+  byId('size-val').textContent = mmText(v.size);
+  byId('plate-val').textContent = mmText(v.plate);
+  const grown = [
+    v.size > asked.size && `${mmText(v.size)} wide`,
+    v.plate > asked.plate && `${mmText(v.plate)} thick`
+  ].filter(Boolean);
+  byId('tile-hint').textContent = grown.length ? `Made ${grown.join(' and ')} so the tag fits.` : '';
+
+  const pauseAt = v.plate - Math.min(1.4, (v.plate - v.tagH) / 2);
+  const limit = TAGS[known]?.maxTemperature;
+  byId('pocket-hint').textContent = v.openBottom
+    ? 'Stick the tag in after printing. The back has no lettering.'
+    : `Pause the print at ${mmText(pauseAt, 2)}, put the tag in, then resume.` +
+      (limit ? ` This tag is rated up to ${limit} °C, so the open pocket is safer.` : '');
+
+  const noBack = v.nfc && v.openBottom;
+  ui.mark.disabled = noBack;
+  byId('mark-hint').textContent = noBack ? 'Not available with a pocket that is open at the bottom.' : '';
+  const lettering = !noBack && (v.mark || v.numbering);
+  ui.markH.disabled = noBack || !v.mark;
+  ui.numH.disabled = noBack;
+  ui.depth.disabled = ui.inlay.disabled = !lettering;
+  ui.inlayGap.disabled = !lettering || !v.inlay;
+
+  const hair = 5 * ((v.size - 2 * v.pad) / 613) * v.stem;
+  byId('stem-val').textContent = mmText(hair);
+  byId('relief-val').textContent = mmText(v.relief);
+  byId('pad-val').textContent = mmText(v.pad);
+  byId('edge-val').textContent = mmText(effectiveEdge ?? v.edge, 2);
+  byId('markh-val').textContent = mmText(v.mark && textFit?.wordmark ? textFit.wordmark.height : v.markH);
+  byId('numh-val').textContent = mmText(textFit?.number ? textFit.number.height : v.numH);
+  byId('depth-val').textContent = mmText(lettering ? effectiveDepth : v.depth, 2);
+  byId('gap-val').textContent = mmText(v.inlayGap, 2);
+
+  // Two things can be too thin to print: the plate left standing between the
+  // letters, and the lettering itself once the gap has come off it.
+  const thinnest = lettering && v.inlay && textFit ? Math.min(textFit.bridge, textFit.detail) : Infinity;
+  byId('text-hint').textContent = [
+    lettering && depthLimited && `Depth stops at ${mmText(effectiveDepth, 2)} to keep the tile solid above it.`,
+    lettering && (textFit?.wordmark?.limited || textFit?.number?.limited) && 'Height is limited by the width of the tile.',
+    thinnest < 0.4 && `The finest detail is ${mmText(thinnest, 2)}. A 0.4 mm nozzle may not print it cleanly.`
+  ].filter(Boolean).join(' ');
+
+  const sinkMM = Math.min(0.2, v.relief * 0.1);
+  byId('dims').textContent = `${mmText(v.size)} wide, ${mmText(v.plate + v.relief - sinkMM)} tall in total`;
+  if (first) stage.setObject(model);
+};
+
+const refresh = () => { apply(false); syncCfg(); };
+for (const el of Object.values(ui)) el.addEventListener('input', () => apply(false));
+for (const el of [ui.tag, ui.tagH]) {
+  el.addEventListener('change', () => { el.value = String(read(el)); refresh(); });
+}
+tagPreset.addEventListener('change', () => {
+  const t = TAGS[tagPreset.value];
+  if (!t) { ui.tag.focus(); ui.tag.select(); return; }
+  ui.tag.value = String(t.tag);
+  ui.tagH.value = String(t.tagH);
+  refresh();
+});
+tilePresets.forEach((radio, i) => radio.addEventListener('change', () => {
+  ui.size.value = String(TILES[i].size);
+  ui.stem.value = String(TILES[i].stem);
+  ui.mark.checked = TILES[i].mark;
+  refresh();
+}));
+for (const radio of pockets) radio.addEventListener('change', () => {
+  ui.openBottom.checked = radio.value === 'open';
+  refresh();
+});
+
+if (window.CHORDLINK_NFC_ENABLED === true) ui.nfc.checked = true;
+if (window.CHORDLINK_MINI === true) {
+  ui.size.value = '20';
+  ui.stem.value = '5';
+  ui.tag.value = '15';
+  ui.mark.checked = false;
+}
+const initial = Object.values(ui).map(el => [el, el.value, el.checked]);
+byId('reset').addEventListener('click', () => {
+  for (const [el, value, checked] of initial) { el.value = value; el.checked = checked; }
+  refresh();
+});
+apply(true);
+if (window.CHORDLINK_PREVIEW_ONLY === true && stage._camera && stage._controls) {
+  stage._camera.position.multiplyScalar(0.72);
+  stage._controls.update();
+}
+  </script>
+  <script type="text/plain" id="chordlink-panel-html">
+<div class="caption">
+  <header>
+    <h1>chordlink generator</h1>
+    <p>Choose your NFC tag, adjust the tile, then download it for your printer.</p>
+  </header>
+
+  <section>
+    <h2>NFC tag</h2>
+    <label class="switch" for="nfc">Make room for a tag<input id="nfc" type="checkbox" role="switch"></label>
+    <div id="tag-options" class="stack">
+      <label class="field" for="tag-preset"><span>Tag type</span>
+        <select id="tag-preset"></select>
+      </label>
+      <div class="pair">
+        <label class="field" for="tag"><span>Diameter (mm)</span><input id="tag" type="number" inputmode="decimal" min="10" max="40" step="0.1" value="27"></label>
+        <label class="field" for="tagh"><span>Thickness (mm)</span><input id="tagh" type="number" inputmode="decimal" min="0.1" max="3" step="0.05" value="0.4"></label>
+      </div>
+      <fieldset>
+        <legend>Pocket</legend>
+        <div class="choices">
+          <label><input type="radio" name="pocket" value="sealed" checked><span>Sealed inside</span></label>
+          <label><input type="radio" name="pocket" value="open"><span>Open at the bottom</span></label>
+        </div>
+        <input id="open" type="checkbox" hidden>
+        <p class="hint" id="pocket-hint" aria-live="polite"></p>
+      </fieldset>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tile</h2>
+    <fieldset>
+      <legend>Size</legend>
+      <div class="choices" id="tile-presets"></div>
+    </fieldset>
+    <label class="field" for="size"><span>Width<output id="size-val"></output></span><input id="size" type="range" min="20" max="60" step="0.1" value="32"></label>
+    <label class="field" for="plate"><span>Thickness<output id="plate-val"></output></span><input id="plate" type="range" min="1" max="4" step="0.1" value="1.2"></label>
+    <p class="hint" id="tile-hint" aria-live="polite"></p>
+    <label class="switch" for="mark">“chordlist” on the back<input id="mark" type="checkbox" role="switch" checked></label>
+    <p class="hint" id="mark-hint" aria-live="polite"></p>
+  </section>
+
+  <section class="num">
+    <h2>Number</h2>
+    <div class="pair">
+      <label class="field" for="num"><span>Number</span><input id="num" type="number" min="0" max="9999" step="1" value="1"></label>
+      <label class="field" for="digits"><span>Digits</span><input id="digits" type="number" min="1" max="4" step="1" value="3"></label>
+    </div>
+    <label class="switch" for="numtop">Number above the wordmark<input id="numtop" type="checkbox" role="switch"></label>
+    <div class="num stack">
+      <div class="pair">
+        <label class="field" for="nfrom"><span>Export from</span><input id="nfrom" type="number" min="0" max="9999" step="1" value="1"></label>
+        <label class="field" for="nto"><span>to</span><input id="nto" type="number" min="0" max="9999" step="1" value="8"></label>
+      </div>
+      <button id="batch" type="button">Download all as STL (ZIP)</button>
+      <p class="hint" id="batch-note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Fine-tuning</summary>
+    <div class="stack">
+      <h3>Logo and edges</h3>
+      <label class="field" for="relief"><span>Logo height<output id="relief-val"></output></span><input id="relief" type="range" min="0.1" max="1.5" step="0.1" value="0.4"></label>
+      <label class="field" for="stem"><span>Thin line width<output id="stem-val"></output></span><input id="stem" type="range" min="0.5" max="6" step="0.1" value="1.5"></label>
+      <label class="field" for="pad"><span>Space around the logo<output id="pad-val"></output></span><input id="pad" type="range" min="0" max="6" step="0.1" value="0"></label>
+      <label class="field" for="edge"><span>Edge rounding<output id="edge-val"></output></span><input id="edge" type="range" min="0" max="0.8" step="0.05" value="0.3"></label>
+      <h3>Lettering on the back</h3>
+      <label class="field" for="markh"><span>Wordmark height<output id="markh-val"></output></span><input id="markh" type="range" min="3" max="14" step="0.25" value="6"></label>
+      <label class="field" for="numh"><span>Number height<output id="numh-val"></output></span><input id="numh" type="range" min="2" max="12" step="0.25" value="4"></label>
+      <label class="field" for="depth"><span>Depth<output id="depth-val"></output></span><input id="depth" type="range" min="0.01" max="1.2" step="0.01" value="0.6"></label>
+      <label class="switch" for="inlay">Fill with the second color<input id="inlay" type="checkbox" role="switch" checked></label>
+      <label class="field" for="gap"><span>Gap around the fill<output id="gap-val"></output></span><input id="gap" type="range" min="0" max="0.2" step="0.01" value="0.06"></label>
+      <p class="hint" id="text-hint" aria-live="polite"></p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Save or load settings</summary>
+    <div class="stack">
+      <label class="field" for="cfg"><span>Copy this text to keep your settings, or paste saved ones here.</span>
+        <textarea id="cfg" rows="4" spellcheck="false"></textarea>
+      </label>
+      <div class="pair">
+        <button id="cfg-copy" type="button">Copy</button>
+        <button id="cfg-load" type="button">Apply</button>
+      </div>
+      <p class="hint" id="cfg-note" aria-live="polite"></p>
+    </div>
+  </details>
+
+  <footer>
+    <p id="dims"></p>
+    <button id="reset" type="button">Reset</button>
+  </footer>
+  <button id="stl" type="button">STL, one color</button>
+  <button id="three-mf" type="button">Download 3MF<span class="wide">, two colors</span></button>
+  <button id="stl-parts" type="button">Two STLs (ZIP)</button>
+</div>
+  </script>
+  <script type="text/plain" id="chordlink-panel-css">
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{--muted-foreground:var(--gray-600)}
+  .caption{position:fixed;inset:0 auto 0 0;width:336px;z-index:5;overflow-y:auto;background:var(--card);border-right:1px solid var(--border);color:var(--foreground);font-size:14px;line-height:1.45}
+  body:has(.caption:not([hidden])) three-d-stage{width:calc(100vw - 336px);margin-left:336px}
+  .caption :is(h1,h2,h3,p,fieldset){margin:0}
+  .caption header,.caption section,.caption details{padding:20px 24px;border-bottom:1px solid var(--border)}
+  .caption section,.stack,fieldset{display:flex;flex-direction:column;gap:16px}
+  .caption h1{font-size:20px;font-weight:600;letter-spacing:-0.02em}
+  .caption header p{margin-top:4px;color:var(--muted-foreground)}
+  .caption h2,.caption summary{font-size:15px;font-weight:600}
+  .caption h3{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+  .stack h3:not(:first-child){margin-top:8px;padding-top:16px;border-top:1px solid var(--border)}
+  .hint{font-size:12px;color:var(--muted-foreground)}
+  .hint:empty{display:none}
+  fieldset{gap:8px;min-width:0;padding:0;border:0}
+  legend{padding:0;margin-bottom:8px}
+  .field{display:block}
+  .field>span{display:flex;justify-content:space-between;gap:12px}
+  .field output{font:13px "Geist Mono",ui-monospace,monospace}
+  .field:has(:disabled),.switch:has(:disabled){color:var(--muted-foreground)}
+  .field :disabled{opacity:.4}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .caption :is(select,textarea,input[type=number]){display:block;width:100%;min-height:40px;margin-top:6px;padding:8px 10px;border:1px solid var(--gray-300);border-radius:8px;background:var(--card);color:inherit;font:14px Geist,ui-sans-serif,system-ui,sans-serif}
+  .caption textarea{resize:vertical;font:12px/1.5 "Geist Mono",ui-monospace,monospace}
+  .caption input[type=range]{display:block;width:100%;height:28px;margin:2px 0 0;accent-color:var(--gray-900);cursor:pointer}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;cursor:pointer}
+  .switch input{appearance:none;flex:none;width:40px;height:24px;margin:0;border-radius:999px;background:var(--gray-500);cursor:pointer;transition:background .15s}
+  .switch input::before{content:"";display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:var(--gray-0);transition:transform .15s}
+  .switch input:checked{background:var(--gray-900)}
+  .switch input:checked::before{transform:translateX(16px)}
+  .switch input:disabled{opacity:.4;cursor:default}
+  .choices{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--gray-100)}
+  .choices label{position:relative;flex:1;cursor:pointer}
+  .choices input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .choices span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:36px;padding:4px 6px;border-radius:8px;color:var(--muted-foreground);font-size:13px;font-weight:500;line-height:1.3;text-align:center}
+  .choices small{font-size:12px;font-weight:400}
+  .choices input:checked+span{background:var(--gray-0);color:var(--foreground);box-shadow:0 1px 2px rgb(0 0 0 / 8%)}
+  .caption button{min-height:40px;padding:8px 14px;border:1px solid var(--gray-300);border-radius:8px;background:var(--card);color:inherit;font:500 14px Geist,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+  .caption button:hover{background:var(--gray-100)}
+  .caption :is(select,textarea,button,summary,input):focus-visible,.choices input:focus-visible+span{outline:2px solid var(--gray-600);outline-offset:2px}
+  .caption summary{cursor:pointer}
+  details[open] summary{margin-bottom:16px}
+  .caption footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px 24px}
+  #dims{font-size:12px;color:var(--muted-foreground)}
+  @media (max-width:767px){
+    html,body{height:auto}
+    body:has(.caption:not([hidden])) three-d-stage{position:sticky;top:0;z-index:6;width:100%;height:42svh;margin:0;border-bottom:1px solid var(--border)}
+    .caption{position:static;width:auto;border:0}
+    body:has(.caption:not([hidden])){display:flex;flex-direction:column-reverse;justify-content:flex-end}
+    .caption :is(select,textarea,input[type=number]){min-height:44px;font-size:16px}
+    .switch{min-height:44px}
+    .choices span{min-height:44px}
+    .caption button{min-height:44px}
+  }
+  @media (pointer:coarse){.caption input[type=range]{height:44px}}
+  @media (prefers-reduced-motion:reduce){.switch input,.switch input::before{transition:none}}
+  </script>
   <script>
     
 document.addEventListener('DOMContentLoaded', async function() {
@@ -92,7 +449,20 @@ document.addEventListener('DOMContentLoaded', async function() {
       if (!source.includes(before)) throw new Error('Model bundle customization is out of date');
       return source.replace(before, after);
     }
+    // The controls live in the readable text/plain blocks above this script. They
+    // take the place of the bundle's own panel, styles, and panel logic, and go in
+    // first, so the string replacements below see the page with them in it.
+    function replaceModelRegion(source, from, to, id) {
+      const start = source.indexOf(from);
+      const end = source.indexOf(to, start);
+      if (start < 0 || end < 0) throw new Error('Model bundle customization is out of date');
+      return source.slice(0, start) + document.getElementById(id).textContent.trim() + '\n' + source.slice(end);
+    }
+    template = replaceModelRegion(template, "  .caption{position:fixed", "<\/style>\n<\/head>", "chordlink-panel-css");
+    template = replaceModelRegion(template, "<div class=\"caption\">", "<three-d-stage name=", "chordlink-panel-html");
+    template = replaceModelRegion(template, "const ui = {", "// Config round-trip", "chordlink-panel-js");
     const modelReplacements = [
+      ['<title>chordlist mark — 3D print model<\/title>', '<title>chordlink generator — 3D print model<\/title>'],
       [
         'const { THREE } = await stage.ready;',
         "const { THREE } = await stage.ready;\nif (window.CHORDLINK_PREVIEW_ONLY === true && stage.shadowRoot) {\n  for (const selector of ['.toolbar', '.note']) {\n    const element = stage.shadowRoot.querySelector(selector);\n    if (element) element.style.display = 'none';\n  }\n}"
@@ -114,14 +484,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         "  const textParts = engrave\n    ? [...(numbering ? [{ name: 'number', ...number }] : []), { name: 'wordmark', ...wordmark }]\n    : [];"
       ],
       [
-        '    inlayGap: Number(ui.inlayGap.value)\n  };',
-        '    inlayGap: Number(ui.inlayGap.value),\n    numbering: window.CHORDLINK_NUMBERING_ENABLED === true\n  };'
-      ],
-      [
-        "ui.numberTop.addEventListener('change', () => apply(false));\napply(true);",
-        "ui.numberTop.addEventListener('change', () => apply(false));\nif (window.CHORDLINK_NFC_ENABLED === true) ui.nfc.checked = true;\napply(true);\nif (window.CHORDLINK_PREVIEW_ONLY === true && stage._camera && stage._controls) {\n  stage._camera.position.multiplyScalar(0.72);\n  stage._controls.update();\n}"
-      ],
-      [
         'const cfgKeys = Object.keys(ui);',
         "const cfgKeys = Object.keys(ui).filter(k => window.CHORDLINK_NUMBERING_ENABLED || !['num', 'digits', 'numH', 'numberTop'].includes(k));"
       ],
@@ -139,27 +501,11 @@ document.addEventListener('DOMContentLoaded', async function() {
       ],
       [
         '// --- STORE-only ZIP writer, so a numbered range lands as one download ---',
-        "// The stage's toolbar exports OBJ and GLB, which are no use to someone printing\n// this tile, so the STL downloads take their place and inherit its button rules.\n// This has to run after both listeners are attached: the buttons leave the\n// document when they move into the shadow root, so getElementById stops\n// finding them.\nconst stageToolbar = stage.shadowRoot && stage.shadowRoot.querySelector('.toolbar');\nif (stageToolbar) {\n  stageToolbar.style.flexWrap = 'wrap';\n  stageToolbar.style.justifyContent = 'flex-end';\n  stageToolbar.style.maxWidth = 'max(200px, calc(100% - 260px))';\n  stageToolbar.replaceChildren(document.getElementById('stl'), document.getElementById('stl-parts'));\n}\n\n// --- STORE-only ZIP writer, so a numbered range lands as one download ---"
+        "// The stage's toolbar exports OBJ and GLB, which are no use to someone printing\n// this tile, so the print formats take their place and inherit its button rules.\n// This has to run after both listeners are attached: the buttons leave the\n// document when they move into the shadow root, so getElementById stops\n// finding them.\nconst stageToolbar = stage.shadowRoot && stage.shadowRoot.querySelector('.toolbar');\nif (stageToolbar) {\n  stageToolbar.style.flexWrap = 'wrap';\n  stageToolbar.style.justifyContent = 'flex-end';\n  stageToolbar.style.left = '16px';\n  const look = document.createElement('style');\n  look.textContent = `\n    .toolbar { font-family: Geist, ui-sans-serif, system-ui, sans-serif; }\n    .toolbar button { min-height: 44px; padding: 8px 16px; border-color: #d4d4d4; background: #fff; color: #0a0a0a; font-size: 14px; cursor: pointer; }\n    .toolbar button:hover { background: #f5f5f5; }\n    .toolbar #three-mf { order: 1; border-color: #171717; background: #171717; color: #fafafa; }\n    .toolbar #three-mf:hover { background: #262626; }\n    .toolbar button:focus-visible { outline: 2px solid #525252; outline-offset: 2px; }\n    .turn { inset: 16px 16px auto auto; }\n    .note { top: 16px; bottom: auto; }\n    @media (max-width: 767px) {\n      .note, .wide { display: none; }\n      .toolbar { gap: 6px; }\n      .toolbar button { padding: 8px; font-size: 12px; }\n    }`;\n  stage.shadowRoot.append(look);\n  stageToolbar.replaceChildren(document.getElementById('stl'), document.getElementById('stl-parts'));\n}\n\n// --- STORE-only ZIP writer, so a numbered range lands as one download ---"
       ],
-      // --- The 20 mm tile: a lower size limit, wider key gaps, and a wordmark that can be left
-      // off, since at that size its thinnest strokes fall below one extrusion width. These run
-      // after the entries above, so they match the source as those have already rewritten it.
-      [
-        "<input id=\"size\" type=\"range\" min=\"28\" max=\"60\" step=\"0.1\" value=\"32\">",
-        "<input id=\"size\" type=\"range\" min=\"20\" max=\"60\" step=\"0.1\" value=\"32\">"
-      ],
-      [
-        "<input id=\"stem\" type=\"range\" min=\"0.5\" max=\"4\" step=\"0.1\" value=\"1.5\">",
-        "<input id=\"stem\" type=\"range\" min=\"0.5\" max=\"6\" step=\"0.1\" value=\"1.5\">"
-      ],
-      [
-        "  <label class=\"tweak toggle\" for=\"inlay\">",
-        "  <label class=\"tweak toggle\" for=\"mark\">\n    <span>wordmark<b id=\"mark-val\">on</b></span>\n    <input id=\"mark\" type=\"checkbox\" checked>\n  </label>\n  <label class=\"tweak toggle\" for=\"inlay\">"
-      ],
-      [
-        "  inlayGap: document.getElementById('gap')\n};",
-        "  inlayGap: document.getElementById('gap'),\n  mark: document.getElementById('mark')\n};"
-      ],
+      // --- A wordmark that can be left off, since on the 20 mm tile its thinnest strokes fall
+      // below one extrusion width. These run after the entries above, so they match the source
+      // as those have already rewritten it.
       [
         "                 num, numH, markH, depth, inlay, inlayGap, numberTop, numbering }) {",
         "                 num, numH, markH, depth, inlay, inlayGap, numberTop, numbering, mark }) {"
@@ -176,18 +522,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         "[...(numbering ? [{ name: 'number', ...number }] : []), { name: 'wordmark', ...wordmark }]",
         "[...(numbering ? [{ name: 'number', ...number }] : []), ...(mark ? [{ name: 'wordmark', ...wordmark }] : [])]"
       ],
-      [
-        "    numbering: window.CHORDLINK_NUMBERING_ENABLED === true\n  };",
-        "    numbering: window.CHORDLINK_NUMBERING_ENABLED === true,\n    mark: ui.mark.checked\n  };"
-      ],
-      [
-        "  document.getElementById('inlay-val').textContent = v.inlay ? 'on' : 'off';",
-        "  document.getElementById('inlay-val').textContent = v.inlay ? 'on' : 'off';\n  document.getElementById('mark-val').textContent = v.mark ? 'on' : 'off';\n  ui.markH.disabled = !v.mark;\n  ui.markH.parentElement.style.opacity = v.mark ? '1' : '0.45';"
-      ],
-      [
-        "if (window.CHORDLINK_NFC_ENABLED === true) ui.nfc.checked = true;\napply(true);",
-        "if (window.CHORDLINK_NFC_ENABLED === true) ui.nfc.checked = true;\nif (window.CHORDLINK_MINI === true) {\n  ui.size.value = '20';\n  ui.stem.value = '5';\n  ui.mark.checked = false;\n}\napply(true);"
-      ],
       // --- The sealed pocket: leave one 0.2 mm layer under the tag, measured from the floor the pocket
       // really has. The lettering used to be capped at 0.02 mm on the default tile and never printed.
       [
@@ -202,36 +536,18 @@ document.addEventListener('DOMContentLoaded', async function() {
         "  effectiveDepth = Math.max(0, Math.min(depth, bottomSolid - 0.3));",
         "  const deepest = Math.round((bottomSolid - (sealed ? 0.2 : 0.3)) * 1000) / 1000;\n  effectiveDepth = Math.max(0, Math.min(depth, deepest));"
       ],
-      // --- The tile and plate grow to hold the tag, instead of the pocket shrinking until it no longer fits.
-      [
-        "  document.getElementById('numtop-val').textContent = v.numberTop ? 'on' : 'off';",
-        "  // The sliders keep what was asked for; the tile that gets built is never too small for its tag.\n  const asked = { size: v.size, plate: v.plate };\n  if (v.nfc) {\n    v.size = Math.max(v.size, v.tag + 5);\n    v.plate = Math.max(v.plate, Math.round((v.tagH + (v.openBottom ? 0.4 : 0.8)) * 100) / 100);\n  }\n  document.getElementById('numtop-val').textContent = v.numberTop ? 'on' : 'off';"
-      ],
-      [
-        "  document.getElementById('size-val').textContent = v.size.toFixed(1) + ' mm';",
-        "  document.getElementById('size-val').textContent = v.size.toFixed(1) + ' mm' + (v.size > asked.size ? ' · fits tag' : '');"
-      ],
-      [
-        "  document.getElementById('plate-val').textContent = v.plate.toFixed(1) + ' mm';",
-        "  document.getElementById('plate-val').textContent = v.plate.toFixed(1) + ' mm' + (v.plate > asked.plate ? ' · fits tag' : '');"
-      ],
-      // A 20 mm tile only has room for a small tag, so the mini starts with one that fits.
       [
         "  ui.size.value = '20';\n",
         "  ui.size.value = '20';\n  ui.tag.value = '15';\n"
       ],
       // --- One 3MF with the tile and the lettering as two aligned parts on filaments 1 and 2.
       [
-        "  <button id=\"stl-parts\" type=\"button\">Download 2-colour parts (ZIP)<\/button>",
-        "  <button id=\"three-mf\" type=\"button\">Download 2-color 3MF<\/button>\n  <button id=\"stl-parts\" type=\"button\">Download 2-color parts (ZIP)<\/button>"
-      ],
-      [
         "const stageToolbar = stage.shadowRoot && stage.shadowRoot.querySelector('.toolbar');",
-        "// 3MF: plain core-spec geometry and colors, plus the two config files that\n// Bambu Studio, OrcaSlicer and PrusaSlicer read the filament numbers from.\n// three.js skips some outline corners when it fills a flat face, which leaves\n// hairline seams against the walls. Split the long edges at those corners, then\n// close whatever thin loop is left, so slicers see a watertight part.\nfunction closeSeams(points, triangles) {\n  const openEdges = () => {\n    const edges = new Map();\n    triangles.forEach((t, at) => t.forEach((a, k) => edges.set(a + ' ' + t[(k + 1) % 3], [a, t[(k + 1) % 3], at])));\n    return [...edges.values()].filter(([a, b]) => !edges.has(b + ' ' + a));\n  };\n  const ab = new THREE.Vector3(), ap = new THREE.Vector3();\n  for (let pass = 0; pass < 100; pass++) {\n    const open = openEdges();\n    const corners = [...new Set(open.flatMap(([a, b]) => [a, b]))];\n    const split = new Set(), added = [];\n    for (const [a, b, at] of open) {\n      if (split.has(at)) continue;\n      ab.subVectors(points[b], points[a]);\n      const length = ab.length();\n      const mid = corners.find((p) => {\n        if (p === a || p === b || triangles[at].includes(p)) return false;\n        const along = ap.subVectors(points[p], points[a]).dot(ab) / length;\n        return along > 1e-3 && along < length - 1e-3 && ap.addScaledVector(ab, -along / length).length() < 1e-3;\n      });\n      if (mid === undefined) continue;\n      const tip = triangles[at].find(p => p !== a && p !== b);\n      split.add(at);\n      added.push([a, mid, tip], [mid, b, tip]);\n    }\n    if (!split.size) break;\n    triangles = triangles.filter((_, at) => !split.has(at)).concat(added);\n  }\n  const next = new Map(openEdges().map(([a, b]) => [b, a]));\n  while (next.size) {\n    const start = next.keys().next().value, loop = [];\n    for (let p = start; next.has(p);) { loop.push(p); const q = next.get(p); next.delete(p); p = q; }\n    for (let i = 1; i < loop.length - 1; i++) triangles.push([loop[0], loop[i], loop[i + 1]]);\n  }\n  return triangles;\n}\nfunction threeMf() {\n  const colors = { 1: '#F7F7F8', 2: '#1C1C1E' };\n  const point = new THREE.Vector3();\n  model.updateMatrixWorld(true);\n  const bodies = [\n    { id: 2, name: 'Tile', include: o => !isAccent(o) },\n    { id: 3, name: 'Logo', include: isAccent }\n  ].map(({ id, name, include }) => {\n    const vertices = [], triangles = [];\n    model.traverse((o) => {\n      if (!o.isMesh || !include(o)) return;\n      // Corners are shared within one mesh only, so every shell stays closed\n      // by itself even where two of them touch.\n      const seen = new Map(), points = [], faces = [], base = vertices.length;\n      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;\n      const pos = g.getAttribute('position');\n      for (let i = 0; i < pos.count; i += 3) {\n        const t = [0, 1, 2].map((k) => {\n          point.fromBufferAttribute(pos, i + k).applyMatrix4(o.matrixWorld).multiplyScalar(1000);\n          const [x, y, z] = [point.x, -point.z, point.y].map(n => Math.round(n * 1e4) / 1e4 + 0);\n          const at = `x=\"${x}\" y=\"${y}\" z=\"${z}\"`;\n          if (!seen.has(at)) {\n            seen.set(at, points.length);\n            points.push(new THREE.Vector3(x, y, z));\n            vertices.push(`<vertex ${at}/>`);\n          }\n          return seen.get(at);\n        });\n        if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue;\n        faces.push(t);\n      }\n      for (const [a, b, c] of closeSeams(points, faces)) {\n        triangles.push(`<triangle v1=\"${a + base}\" v2=\"${b + base}\" v3=\"${c + base}\"/>`);\n      }\n    });\n    return { id, name, filament: id - 1, vertices, triangles };\n  });\n  const xml = '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n';\n  const files = {\n    '[Content_Types].xml': xml + '<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">' +\n      '<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>' +\n      '<Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>' +\n      '<Default Extension=\"config\" ContentType=\"application/xml\"/><\/Types>',\n    '_rels/.rels': xml + '<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">' +\n      '<Relationship Id=\"rel0\" Target=\"/3D/3dmodel.model\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/><\/Relationships>',\n    '3D/3dmodel.model': xml + '<model unit=\"millimeter\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\"><resources>' +\n      '<basematerials id=\"1\">' + bodies.map(b => `<base name=\"${b.name}\" displaycolor=\"${colors[b.filament]}\"/>`).join('') + '<\/basematerials>' +\n      bodies.map(b => `<object id=\"${b.id}\" name=\"${b.name}\" type=\"model\" pid=\"1\" pindex=\"${b.filament - 1}\"><mesh>` +\n        `<vertices>${b.vertices.join('')}<\/vertices><triangles>${b.triangles.join('')}<\/triangles><\/mesh><\/object>`).join('') +\n      '<object id=\"4\" name=\"chordlink\" type=\"model\"><components>' +\n      bodies.map(b => `<component objectid=\"${b.id}\"/>`).join('') +\n      '<\/components><\/object><\/resources><build><item objectid=\"4\"/><\/build><\/model>',\n    'Metadata/model_settings.config': xml + '<config><object id=\"4\"><metadata key=\"name\" value=\"chordlink\"/><metadata key=\"extruder\" value=\"1\"/>' +\n      bodies.map(b => `<part id=\"${b.id}\" subtype=\"normal_part\"><metadata key=\"name\" value=\"${b.name}\"/>` +\n        `<metadata key=\"extruder\" value=\"${b.filament}\"/><\/part>`).join('') + '<\/object><\/config>',\n    'Metadata/Slic3r_PE_model.config': xml + '<config>' + bodies.map(b => `<object id=\"${b.id}\"><metadata type=\"object\" key=\"name\" value=\"${b.name}\"/>` +\n      `<volume firstid=\"0\" lastid=\"${b.triangles.length - 1}\"><metadata type=\"volume\" key=\"name\" value=\"${b.name}\"/>` +\n      `<metadata type=\"volume\" key=\"extruder\" value=\"${b.filament}\"/><\/volume><\/object>`).join('') + '<\/config>'\n  };\n  const enc = new TextEncoder();\n  return new Blob([zip(Object.entries(files).map(([name, text]) => ({ name, data: enc.encode(text) })))], { type: 'model/3mf' });\n}\ndocument.getElementById('three-mf').addEventListener('click', () => save(threeMf(), exportName('-2color') + '.3mf'));\n\nconst stageToolbar = stage.shadowRoot && stage.shadowRoot.querySelector('.toolbar');"
+        "// three.js skips some outline corners when it fills a flat face, which leaves\n// hairline seams against the walls. Split the long edges at those corners, then\n// close whatever thin loop is left, so slicers see a watertight part.\nfunction closeSeams(points, triangles) {\n  const openEdges = () => {\n    const edges = new Map();\n    triangles.forEach((t, at) => t.forEach((a, k) => edges.set(a + ' ' + t[(k + 1) % 3], [a, t[(k + 1) % 3], at])));\n    return [...edges.values()].filter(([a, b]) => !edges.has(b + ' ' + a));\n  };\n  const ab = new THREE.Vector3(), ap = new THREE.Vector3();\n  for (let pass = 0; pass < 100; pass++) {\n    const open = openEdges();\n    const corners = [...new Set(open.flatMap(([a, b]) => [a, b]))];\n    const split = new Set(), added = [];\n    for (const [a, b, at] of open) {\n      if (split.has(at)) continue;\n      ab.subVectors(points[b], points[a]);\n      const length = ab.length();\n      const mid = corners.find((p) => {\n        if (p === a || p === b || triangles[at].includes(p)) return false;\n        const along = ap.subVectors(points[p], points[a]).dot(ab) / length;\n        return along > 1e-3 && along < length - 1e-3 && ap.addScaledVector(ab, -along / length).length() < 1e-3;\n      });\n      if (mid === undefined) continue;\n      const tip = triangles[at].find(p => p !== a && p !== b);\n      split.add(at);\n      added.push([a, mid, tip], [mid, b, tip]);\n    }\n    if (!split.size) break;\n    triangles = triangles.filter((_, at) => !split.has(at)).concat(added);\n  }\n  const next = new Map(openEdges().map(([a, b]) => [b, a]));\n  while (next.size) {\n    const start = next.keys().next().value, loop = [];\n    for (let p = start; next.has(p);) { loop.push(p); const q = next.get(p); next.delete(p); p = q; }\n    for (let i = 1; i < loop.length - 1; i++) triangles.push([loop[0], loop[i], loop[i + 1]]);\n  }\n  return triangles;\n}\n\n// 3MF: plain core-spec geometry and colors, plus the two config files that\n// Bambu Studio, OrcaSlicer and PrusaSlicer read the filament numbers from.\nfunction threeMf() {\n  const colors = { 1: '#F7F7F8', 2: '#1C1C1E' };\n  const point = new THREE.Vector3();\n  model.updateMatrixWorld(true);\n  const bodies = [\n    { id: 2, name: 'Tile', include: o => !isAccent(o) },\n    { id: 3, name: 'Logo', include: isAccent }\n  ].map(({ id, name, include }) => {\n    const vertices = [], triangles = [];\n    model.traverse((o) => {\n      if (!o.isMesh || !include(o)) return;\n      // Corners are shared within one mesh only, so every shell stays closed\n      // by itself even where two of them touch.\n      const seen = new Map(), points = [], faces = [], base = vertices.length;\n      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;\n      const pos = g.getAttribute('position');\n      for (let i = 0; i < pos.count; i += 3) {\n        const t = [0, 1, 2].map((k) => {\n          point.fromBufferAttribute(pos, i + k).applyMatrix4(o.matrixWorld).multiplyScalar(1000);\n          const [x, y, z] = [point.x, -point.z, point.y].map(n => Math.round(n * 1e4) / 1e4 + 0);\n          const at = `x=\"${x}\" y=\"${y}\" z=\"${z}\"`;\n          if (!seen.has(at)) {\n            seen.set(at, points.length);\n            points.push(new THREE.Vector3(x, y, z));\n            vertices.push(`<vertex ${at}/>`);\n          }\n          return seen.get(at);\n        });\n        if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue;\n        faces.push(t);\n      }\n      for (const [a, b, c] of closeSeams(points, faces)) {\n        triangles.push(`<triangle v1=\"${a + base}\" v2=\"${b + base}\" v3=\"${c + base}\"/>`);\n      }\n    });\n    return { id, name, filament: id - 1, vertices, triangles };\n  });\n  const xml = '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n';\n  const files = {\n    '[Content_Types].xml': xml + '<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">' +\n      '<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>' +\n      '<Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>' +\n      '<Default Extension=\"config\" ContentType=\"application/xml\"/><\/Types>',\n    '_rels/.rels': xml + '<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">' +\n      '<Relationship Id=\"rel0\" Target=\"/3D/3dmodel.model\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/><\/Relationships>',\n    '3D/3dmodel.model': xml + '<model unit=\"millimeter\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\"><resources>' +\n      '<basematerials id=\"1\">' + bodies.map(b => `<base name=\"${b.name}\" displaycolor=\"${colors[b.filament]}\"/>`).join('') + '<\/basematerials>' +\n      bodies.map(b => `<object id=\"${b.id}\" name=\"${b.name}\" type=\"model\" pid=\"1\" pindex=\"${b.filament - 1}\"><mesh>` +\n        `<vertices>${b.vertices.join('')}<\/vertices><triangles>${b.triangles.join('')}<\/triangles><\/mesh><\/object>`).join('') +\n      '<object id=\"4\" name=\"chordlink\" type=\"model\"><components>' +\n      bodies.map(b => `<component objectid=\"${b.id}\"/>`).join('') +\n      '<\/components><\/object><\/resources><build><item objectid=\"4\"/><\/build><\/model>',\n    'Metadata/model_settings.config': xml + '<config><object id=\"4\"><metadata key=\"name\" value=\"chordlink\"/><metadata key=\"extruder\" value=\"1\"/>' +\n      bodies.map(b => `<part id=\"${b.id}\" subtype=\"normal_part\"><metadata key=\"name\" value=\"${b.name}\"/>` +\n        `<metadata key=\"extruder\" value=\"${b.filament}\"/><\/part>`).join('') + '<\/object><\/config>',\n    'Metadata/Slic3r_PE_model.config': xml + '<config>' + bodies.map(b => `<object id=\"${b.id}\"><metadata type=\"object\" key=\"name\" value=\"${b.name}\"/>` +\n      `<volume firstid=\"0\" lastid=\"${b.triangles.length - 1}\"><metadata type=\"volume\" key=\"name\" value=\"${b.name}\"/>` +\n      `<metadata type=\"volume\" key=\"extruder\" value=\"${b.filament}\"/><\/volume><\/object>`).join('') + '<\/config>'\n  };\n  const enc = new TextEncoder();\n  return new Blob([zip(Object.entries(files).map(([name, text]) => ({ name, data: enc.encode(text) })))], { type: 'model/3mf' });\n}\ndocument.getElementById('three-mf').addEventListener('click', () => save(threeMf(), exportName('-2color') + '.3mf'));\n\nconst stageToolbar = stage.shadowRoot && stage.shadowRoot.querySelector('.toolbar');"
       ],
       [
         "stageToolbar.replaceChildren(document.getElementById('stl'), document.getElementById('stl-parts'));",
-        "stageToolbar.replaceChildren(...['stl', 'three-mf', 'stl-parts'].map(id => document.getElementById(id)));"
+        "stageToolbar.replaceChildren(...['stl', 'three-mf', 'stl-parts'].map(id => document.getElementById(id)));\n\n  // The lettering and the open pocket are underneath, where nobody thinks to orbit.\n  const turn = document.createElement('div');\n  turn.className = 'toolbar turn';\n  const turnButton = document.createElement('button');\n  turnButton.type = 'button';\n  turnButton.textContent = 'Show back';\n  let front = null;\n  // The studio lights all sit above the tile.\n  const underLight = new THREE.DirectionalLight(0xffffff, 2);\n  underLight.position.set(-2, -7, -4);\n  underLight.visible = false;\n  stage._scene.add(underLight);\n  turnButton.addEventListener('click', () => {\n    const { _camera: camera, _controls: controls } = stage;\n    if (front) {\n      camera.position.copy(front);\n      front = null;\n    } else {\n      front = camera.position.clone();\n      const distance = front.distanceTo(controls.target);\n      camera.position.set(0, -0.9, -0.44).multiplyScalar(distance).add(controls.target);\n    }\n    controls.update();\n    underLight.visible = front !== null;\n    turnButton.textContent = front ? 'Show front' : 'Show back';\n  });\n  turn.append(turnButton);\n  if (window.CHORDLINK_PREVIEW_ONLY !== true) stage.shadowRoot.append(turn);"
       ]
     ];
     for (const [before, after] of modelReplacements) {

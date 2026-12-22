@@ -563,6 +563,11 @@ With the NFC cavity on, the tile and plate grow to hold the chosen tag. Download
 two-color 3MF with the tile on filament 1 and the logo and lettering on filament 2, or both parts as
 separate STLs in a ZIP.
 
+The control panel is written in the `chordlink-panel-html`, `chordlink-panel-css`, and
+`chordlink-panel-js` blocks near the top of the file. Edit those, not the bundled template. The tag
+presets are the `TAGS` list in the JS block, with the diameter and thickness the maker or shop lists;
+add one only with measured or published dimensions. The pocket is rounded up to whole 0.2 mm layers.
+
 The product page uses `ChordlinkModelViewer` to render the optimized static
 `/models/chordlink.glb` directly on a transparent stage. The DIY page has a single model action that
 opens the full generator with the NFC cavity enabled.
