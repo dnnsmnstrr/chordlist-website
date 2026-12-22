@@ -253,8 +253,15 @@ test("the stage toolbar downloads the print formats, not OBJ and GLB", async () 
   assert.match(model, /stage\.shadowRoot\.querySelector\('\.toolbar'\)/)
   assert.match(
     model,
-    /stageToolbar\.replaceChildren\(document\.getElementById\('stl'\), document\.getElementById\('stl-parts'\)\)/
+    /stageToolbar\.replaceChildren\(\.\.\.\['stl', 'three-mf', 'stl-parts'\]\.map\(id => document\.getElementById\(id\)\)\)/
   )
+})
+
+test("the model leaves room for the tag and a printable wordmark under it", async () => {
+  const model = await readFile("public/model.html", "utf8")
+  assert.match(model, /v\.size = Math\.max\(v\.size, v\.tag \+ 5\)/)
+  assert.match(model, /v\.plate = Math\.max\(v\.plate, /)
+  assert.match(model, /sealed \? plate - roof \/ MM - tagH : plate/)
 })
 
 test("the product viewer loads a valid static GLB on a transparent stage", async () => {
