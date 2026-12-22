@@ -5,9 +5,9 @@
   <title>chordlink generator — 3D print model</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #faf9f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: #f4f4f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
     #__bundler_loading { position: fixed; bottom: 20px; right: 20px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; color: #666; background: #fff; padding: 8px 14px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); z-index: 10000; }
-    #__bundler_thumbnail { position: fixed; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #faf9f5; z-index: 9999; }
+    #__bundler_thumbnail { position: fixed; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #f4f4f5; z-index: 9999; }
     #__bundler_thumbnail svg { width: 100%; height: 100%; object-fit: contain; }
     #__bundler_placeholder { color: #999; font-size: 14px; }
   </style>
@@ -465,7 +465,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       ['<title>chordlist mark — 3D print model<\/title>', '<title>chordlink generator — 3D print model<\/title>'],
       [
         'const { THREE } = await stage.ready;',
-        "const { THREE } = await stage.ready;\nif (window.CHORDLINK_PREVIEW_ONLY === true && stage.shadowRoot) {\n  for (const selector of ['.toolbar', '.note']) {\n    const element = stage.shadowRoot.querySelector(selector);\n    if (element) element.style.display = 'none';\n  }\n}"
+        "const { THREE } = await stage.ready;\n// The stage's sky and fill lights are cream; the site is neutral gray throughout.\nstage._scene.traverse((light) => {\n  if (light.isHemisphereLight) light.groundColor.set(0xd2d2d2);\n  else if (light.isDirectionalLight) light.color.set(0xffffff);\n});\nif (window.CHORDLINK_PREVIEW_ONLY === true && stage.shadowRoot) {\n  for (const selector of ['.toolbar', '.note']) {\n    const element = stage.shadowRoot.querySelector(selector);\n    if (element) element.style.display = 'none';\n  }\n}"
       ],
       [
         '                 num, numH, markH, depth, inlay, inlayGap, numberTop }) {',
