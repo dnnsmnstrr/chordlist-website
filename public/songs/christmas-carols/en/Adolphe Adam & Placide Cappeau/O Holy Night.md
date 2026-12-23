@@ -1,8 +1,10 @@
 ---
 title: O Holy Night
 artist: Adolphe Adam & Placide Cappeau
-chords: C F C G7 C F C Em B7 Em G7 C G7 C, Am Em Dm Am C G7 C F C G7 C G7 C F G7 C
+chords: C F G7 Em B7, Am Em Dm C G7 F
 key: C
+tags:
+  - christmas
 ---
 
 [Verse 1]

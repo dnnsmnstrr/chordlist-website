@@ -1,8 +1,10 @@
 ---
 title: Deck the Halls
 artist: Traditional
-chords: C G7 C G7 C G7 C G7 C G7 C Am D7 G7 C F C G7 C
+chords: C G7 Am D7 F
 key: C
+tags:
+  - christmas
 ---
 
 [Verse 1]

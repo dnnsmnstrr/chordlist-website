@@ -1,8 +1,10 @@
 ---
 title: Hark! The Herald Angels Sing
 artist: Charles Wesley & Felix Mendelssohn
-chords: C G7 C F G7 C G7 C G7 D7 G7 C F C F C F A7 Dm G7 C G7 C F A7 Dm G7 C F G7 C
+chords: C G7 F D7 A7 Dm
 key: C
+tags:
+  - christmas
 ---
 
 [Verse 1]

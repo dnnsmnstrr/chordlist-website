@@ -1,8 +1,10 @@
 ---
 title: "Ihr Kinderlein, kommet"
 artist: Christoph von Schmid & Johann Abraham Peter Schulz
-chords: C G7 C, G G7 C F C G7 C
+chords: C G7 G F
 key: C
+tags:
+  - christmas
 ---
 
 [Strophe 1]

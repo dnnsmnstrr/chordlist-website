@@ -1,8 +1,10 @@
 ---
 title: We Wish You a Merry Christmas
 artist: Traditional
-chords: G D Em D G D C D7 G, G C A7 D B7 Em C D7 G
+chords: G C A7 D B7 Em D7, G D Em C D7 A7 B7
 key: G
+tags:
+  - christmas
 ---
 
 [Chorus]

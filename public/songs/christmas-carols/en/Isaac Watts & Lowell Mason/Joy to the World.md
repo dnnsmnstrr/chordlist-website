@@ -1,8 +1,10 @@
 ---
 title: Joy to the World
 artist: Isaac Watts & Lowell Mason
-chords: C G7 C F G7 C F C F C G7 C F C G7 C
+chords: C G7 F
 key: C
+tags:
+  - christmas
 ---
 
 [Verse 1]

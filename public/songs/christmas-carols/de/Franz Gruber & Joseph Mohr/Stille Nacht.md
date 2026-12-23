@@ -1,8 +1,10 @@
 ---
 title: Stille Nacht
 artist: Franz Gruber & Joseph Mohr
-chords: C G7 C F C F C G7 C G7 C
+chords: C G7 F
 key: C
+tags:
+  - christmas
 ---
 
 [Strophe 1]
