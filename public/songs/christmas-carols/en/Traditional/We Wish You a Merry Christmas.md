@@ -4,7 +4,7 @@ artist: Traditional
 chords: G C A7 D B7 Em D7, G D Em C D7 A7 B7
 key: G
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Chorus]

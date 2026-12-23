@@ -4,7 +4,7 @@ artist: Johannes Daniel Falk
 chords: G C Em D A D7
 key: G
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Strophe 1]

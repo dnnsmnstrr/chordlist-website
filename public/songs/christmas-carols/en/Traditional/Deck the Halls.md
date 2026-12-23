@@ -4,7 +4,7 @@ artist: Traditional
 chords: C G7 Am D7 F
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Verse 1]

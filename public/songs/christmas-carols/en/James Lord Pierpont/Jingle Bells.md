@@ -4,7 +4,7 @@ artist: James Lord Pierpont
 chords: C F G7, C F D7 G7 C7
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Verse 1]

@@ -4,7 +4,7 @@ artist: Adolphe Adam & Placide Cappeau
 chords: C F G7 Em B7, Am Em Dm C G7 F
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Verse 1]

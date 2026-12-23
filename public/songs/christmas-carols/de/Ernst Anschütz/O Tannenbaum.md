@@ -4,7 +4,7 @@ artist: Ernst Anschütz
 chords: C G7 A7 Dm
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Strophe 1]

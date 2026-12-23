@@ -4,7 +4,7 @@ artist: Charles Wesley & Felix Mendelssohn
 chords: C G7 F D7 A7 Dm
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Verse 1]

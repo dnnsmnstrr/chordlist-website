@@ -4,7 +4,7 @@ artist: Friedrich Silcher & Wilhelm Hey
 chords: G D C
 key: G
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Strophe 1]

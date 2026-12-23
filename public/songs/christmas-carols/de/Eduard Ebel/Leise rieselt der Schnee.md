@@ -4,7 +4,7 @@ artist: Eduard Ebel
 chords: C Em7 F G7 E7 Am
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Strophe 1]
