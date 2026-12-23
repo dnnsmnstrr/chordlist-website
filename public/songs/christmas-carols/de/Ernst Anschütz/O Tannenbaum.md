@@ -1,8 +1,10 @@
 ---
 title: O Tannenbaum
 artist: Ernst Anschütz
-chords: C G7 C, C A7 Dm G7 C
+chords: C G7 A7 Dm
 key: C
+tags:
+  - christmas
 ---
 
 [Strophe 1]
@@ -38,7 +40,7 @@ C
 O Tannenbaum, o Tannenbaum,
                 G7       C
 dein Kleid will mich was lehren:
-C                A7Dm
+C                A7 Dm
 Die Hoffnung und Beständigkeit
                G7             C
 gibt Trost und Kraft zu jeder Zeit.

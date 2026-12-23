@@ -1,8 +1,10 @@
 ---
 title: O du fröhliche
 artist: Johannes Daniel Falk
-chords: G C G, G Em D A D, D D7 G, G C G D7 G
+chords: G C Em D A D7
 key: G
+tags:
+  - christmas
 ---
 
 [Strophe 1]

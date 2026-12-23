@@ -1,8 +1,10 @@
 ---
 title: Leise rieselt der Schnee
 artist: Eduard Ebel
-chords: C Em7 C F C, G7 E7 Am F G7 C
+chords: C Em7 F G7 E7 Am
 key: C
+tags:
+  - christmas
 ---
 
 [Strophe 1]

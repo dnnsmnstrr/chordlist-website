@@ -1,8 +1,10 @@
 ---
 title: Alle Jahre wieder
 artist: Friedrich Silcher & Wilhelm Hey
-chords: G D G D, G C D, G C, G D G
+chords: G D C
 key: G
+tags:
+  - christmas
 ---
 
 [Strophe 1]

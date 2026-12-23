@@ -1,8 +1,10 @@
 ---
 title: "Kling, Glöckchen"
 artist: Karl Enslin & Benedikt Widmann
-chords: G D7 G, D G D, D7 G
+chords: G D7 D
 key: G
+tags:
+  - christmas
 ---
 
 [Strophe 1]

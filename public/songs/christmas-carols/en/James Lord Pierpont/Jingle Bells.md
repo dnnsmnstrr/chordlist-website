@@ -1,8 +1,10 @@
 ---
 title: Jingle Bells
 artist: James Lord Pierpont
-chords: C F G7 C F G7 C, C F C D7 G7 C C7 F C G7 C
+chords: C F G7, C F D7 G7 C7
 key: C
+tags:
+  - christmas
 ---
 
 [Verse 1]
