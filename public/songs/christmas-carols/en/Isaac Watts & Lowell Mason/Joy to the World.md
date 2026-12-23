@@ -4,7 +4,7 @@ artist: Isaac Watts & Lowell Mason
 chords: C G7 F
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Verse 1]

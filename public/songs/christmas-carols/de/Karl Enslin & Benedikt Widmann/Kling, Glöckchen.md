@@ -4,7 +4,7 @@ artist: Karl Enslin & Benedikt Widmann
 chords: G D7 D
 key: G
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Strophe 1]

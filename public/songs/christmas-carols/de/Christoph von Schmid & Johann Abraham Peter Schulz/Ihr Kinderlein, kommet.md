@@ -4,7 +4,7 @@ artist: Christoph von Schmid & Johann Abraham Peter Schulz
 chords: C G7 G F
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Strophe 1]

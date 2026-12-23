@@ -4,7 +4,7 @@ artist: Franz Gruber & Joseph Mohr
 chords: C G7 F
 key: C
 tags:
-  - christmas
+  - Christmas
 ---
 
 [Verse 1]
