@@ -33,6 +33,10 @@ Blog posts still publish on Fridays, and an asset tied to a post still waits for
 
 - [ ] **Sat 10 Oct** · [out-now](../content/social/out-now.md) — release day. The only asset whose job
   is the announcement. `card` `post` `story` · [preview](../public/social/out-now/card.png)
+- [ ] **Thu 24 Dec** · [christmas-carols](../content/social/christmas-carols.md) — the free carol pack, in
+  English. `card` `post` `story` · [preview](../public/social/christmas-carols/card.png)
+- [ ] **Thu 24 Dec** · [weihnachtslieder](../content/social/weihnachtslieder.md) — the German carol pack.
+  `card` `post` `story` · [preview](../public/social/weihnachtslieder/card.png)
 
 Posted: [coming-soon](../content/social/coming-soon.md), 10 August. Left exactly as it went out — its
 copy carries an exclamation mark and a "finally ready to be shared" the

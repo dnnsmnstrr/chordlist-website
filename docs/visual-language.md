@@ -75,6 +75,7 @@ Use these project-supplied images as visual references when adapting the prompt:
 | `assets/visual-references/analog-photography/studio-microphone-in-motion.png` | A vertical studio microphone emerging from deep shadow, with tactile grille detail and blown stage lights. |
 | `assets/visual-references/analog-photography/sampler-and-keyboard-in-motion.png` | Sampler pads and keyboard sharing the frame, with layered depth, glowing controls, and an unstable portrait crop. |
 | `assets/visual-references/analog-photography/sampler-pads-in-motion.png` | A close crop of the pad grid and sequencer, with shallow focus, a luminous display, and a scratched tactile surface. |
+| `assets/visual-references/analog-photography/christmas-tree.png` | A seasonal portrait frame: blown fairy lights, fir needles, and a glass ornament emerging from deep shadow. |
 
 Keep the files in this directory as lossless masters. Make compressed, placement-specific exports
 elsewhere; do not resize or overwrite the masters.
