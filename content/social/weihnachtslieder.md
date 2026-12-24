@@ -1,6 +1,6 @@
 ---
 template: photo
-eyebrow: Kostenloser Download
+eyebrow: Kleines Geschenk
 formats:
   - card
   - post
