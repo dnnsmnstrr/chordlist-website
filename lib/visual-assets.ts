@@ -20,6 +20,7 @@ export const photographs = [
   { file: "stage-microphone-in-motion.png", src: "/textures/stage-microphone.webp" },
   { file: "sampler-and-keyboard-in-motion.png", src: "/textures/sampler-and-keyboard.webp" },
   { file: "sampler-pads-in-motion.png", src: "/textures/sampler-pads.webp" },
+  { file: "christmas-tree.png", src: "/textures/christmas-tree.webp" },
 ] as const
 
 export type PhotographFile = (typeof photographs)[number]["file"]

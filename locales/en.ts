@@ -2240,6 +2240,7 @@ export const visualAssetCopy = {
     "stage-microphone-in-motion.png": "Stage microphone",
     "sampler-and-keyboard-in-motion.png": "Sampler and keyboard",
     "sampler-pads-in-motion.png": "Sampler pads",
+    "christmas-tree.png": "Christmas tree",
   } satisfies Record<PhotographFile, string>,
   screenshots: {
     "01-Song-List.png": "Song list",
